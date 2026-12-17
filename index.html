@@ -38,6 +38,9 @@ img{display:block;max-width:100%}
 .btn[disabled]{opacity:.45;cursor:default}
 .chip{border:0;border-radius:999px;padding:9px 14px;font-weight:800;font-size:14px;background:#EEF2EE;color:var(--ink);min-height:40px}
 .chip.on{background:var(--green);color:#fff}
+.scene{width:calc(100% + 36px);margin:0 -18px;aspect-ratio:1/1;max-height:62vh;overflow:hidden;border-radius:0 0 28px 28px;background:#dfe9df;align-self:center}
+.scene video,.vpet video{width:100%;height:100%;object-fit:cover;display:block}
+.vpet{overflow:hidden}
 .pet{width:230px;height:230px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;align-self:center}
 .pet img{width:184px;animation:breathe 3s ease-in-out infinite alternate;transform-origin:50% 100%}
 @keyframes breathe{from{transform:scale(1)}to{transform:scale(1.02)}}
@@ -146,6 +149,13 @@ body.tabs-on .cta,body.tabs-on .ctabar{bottom:calc(86px + env(safe-area-inset-bo
 <script>
 {
 const IMG = n => 'img/' + n + '.webp';
+// Bagha's animated clips, by mood. Shown as a full-width jungle scene, or inside the circle (switch in the Demo tab).
+const VID = {happy:'happy', ready:'happy', waiting:'happy', cute:'happy', sad:'sad', tears:'crying', back:'welcome', sleepy:'sleeping', cheer:'celebrate', talk:'talking'};
+const bagha = (pool, alt, size) => {
+  const v = VID[pool]; if (!v) return `<div class="pet" style="width:${size}px;height:${size}px"><img src="${IMG(pick(pool))}" alt="${alt}" style="width:${Math.round(size * .82)}px"></div>`;
+  const media = `<video src="vid/${v}.mp4" poster="vid/${v}.jpg" autoplay muted playsinline ${v === 'welcome' ? '' : 'loop'} preload="auto" aria-label="${alt}"></video>`;
+  return (ALL.style || 'scene') === 'scene' ? `<div class="scene">${media}</div>` : `<div class="pet vpet" style="width:${size}px;height:${size}px">${media}</div>`;
+};
 // Several expressions per situation, so Bagha looks different each time he appears.
 const POOLS = {
   talk:['talk','t_talk1','t_talk2','t_talk4','t_talk5'],
@@ -380,7 +390,7 @@ V.name = () => `${obTop(3)}
 
 V.hello = () => `
   <div class="col center" style="padding-top:18px">
-    <div class="pet" style="width:240px;height:240px"><img src="${IMG('cheer')}" alt="Bagha jumping for joy" style="width:200px"></div>
+    ${bagha('cheer', 'Bagha jumping for joy', 240)}
     <h1 style="font-size:38px">Bagha can’t wait to learn with ${esc(S.name)}!</h1>
     <p style="font-weight:700;font-size:17px">One 3-minute lesson a day keeps him happy. Bagha will send a reminder when it’s lesson time.</p>
   </div>
@@ -458,7 +468,7 @@ V.intro = () => {
   <span class="row" style="gap:6px">${avatar(S, 30)}<span style="font-weight:900">${esc(S.name)}</span></span></div>
   <div class="col center" style="gap:8px">
     <p class="bubble">${sad ? 'You came back!' : 'Kita khobor, ' + esc(S.name) + '?'}</p>
-    <div class="pet" style="width:210px;height:210px"><img src="${IMG(sad ? 'back' : pick('talk'))}" alt="Bagha" style="width:176px"></div>
+    ${bagha(sad ? 'back' : 'talk', 'Bagha', 210)}
     <div class="row" style="justify-content:center"><span class="pill" style="background:#FFF1C9;color:#5A3A10;align-self:center">+${c.doneToday ? 5 : sad ? 15 : 12}% happiness for Bagha</span></div>
     <span class="label" style="color:var(--green)">${c.doneToday ? 'BONUS ROUND' : (les.kind === 'chat' ? 'CONVERSATION · ' : 'TODAY’S LESSON · ') + (c.streak ? 'DAY ' + (c.streak + 1) : 'DAY 1')}</span>
     <h1 style="font-size:36px">${esc(les.t)}</h1>
@@ -501,7 +511,7 @@ V.home = () => {
   return `
   <div class="row between"><div><h1 style="font-size:28px">Hi ${esc(S.name)}</h1><span class="mute" style="font-size:13px">${esc(dayName(c.t))}${ALL.offset ? ' (test)' : ''}</span></div>
   <button class="chip row" data-act="go" data-v="learners" style="gap:0;padding:4px 10px 4px 4px;background:#fff" aria-label="Switch learner">${ALL.profiles.slice(0, 3).map((p, i) => `<span style="margin-left:${i ? -10 : 0}px;border:2px solid #fff;border-radius:50%">${avatar(p, 30)}</span>`).join('')}<span style="margin-left:6px">Switch</span></button></div>
-  <div class="pet" style="width:200px;height:200px"><img src="${IMG(pick(m.img))}" alt="Bagha: ${esc(m.t)}" style="width:162px"></div>
+  ${bagha(m.img, 'Bagha: ' + esc(m.t), 200)}
   <div class="col center" style="gap:2px"><h2 style="font-size:26px">${esc(m.t)}</h2><p class="mute">${esc(m.m)}</p></div>
   ${c.doneToday ? `
   <div class="lcard" style="background:#FFC845;color:#3B2314">
@@ -657,12 +667,11 @@ V.lesson = () => {
 
 V.done = () => {
   const r = lastResult, c = cur();
-  const img = pick(r.wasSad ? 'back' : c.happy >= 90 ? 'cheer' : 'happy');
   const title = r.wasSad ? 'You came back!' : 'Well done!';
   const msg = r.wasSad ? 'Bagha missed you so much. These are happy tears.' : 'Bagha loved learning with you today.';
   return `
   <div class="col center" style="padding-top:10px">
-    <div class="pet"><img src="${IMG(img)}" alt="Bagha: ${esc(title)}"></div>
+    ${bagha(r.wasSad ? 'back' : 'cheer', 'Bagha: ' + esc(title), 230)}
     <h1 style="font-size:40px">${title}</h1><p class="mute" style="font-size:17px">${msg}</p>
   </div>
   <div class="row"><div class="card col center" style="flex:1"><p class="big" style="font-size:30px;color:#B34E00">${c.streak} day${c.streak===1?'':'s'}</p><span class="label">streak</span></div>
@@ -726,6 +735,8 @@ V.test = () => {
   <button class="btn" data-act="go" data-v="feedback" style="background:#173B2E">Send feedback</button>
   <div class="card col"><span class="label">PRETEND TODAY IS</span><p class="big" style="font-size:24px">${esc(dayName(c.t))}</p>
   <p class="mute" style="font-size:14px">${esc(S.name)} · Last lesson: ${S.lastDone == null ? 'none yet' : esc(dayName(S.lastDone))} · Happiness ${c.happy}% · Streak ${c.streak}</p></div>
+  <div class="card col"><span class="label">BAGHA STYLE (TRY BOTH)</span>
+    <div class="row"><button class="chip ${(ALL.style || 'scene') === 'scene' ? 'on' : ''}" data-act="style" data-v="scene">Jungle scene</button><button class="chip ${ALL.style === 'circle' ? 'on' : ''}" data-act="style" data-v="circle">Circle</button></div></div>
   <button class="btn yellow" data-act="go" data-v="lock">Send ${esc(S.name)}’s lesson notification</button>
   <button class="btn" data-act="skip" data-v="1">Skip to tomorrow</button>
   <button class="btn ghost" data-act="skip" data-v="2">Skip 2 days</button>
@@ -810,6 +821,7 @@ document.addEventListener('click', e => {
   else if (a === 'replay') { startLesson(Number(v)); }
   else if (a === 'waitmsg') { toast('Your next lesson unlocks tomorrow. Bagha says: see you then!'); }
   else if (a === 'lockmsg') { toast('Finish the lessons before this one to unlock it'); }
+  else if (a === 'style') { ALL.style = v; save(); render(); toast(v === 'scene' ? 'Jungle scene' : 'Circle'); }
   else if (a === 'star') { FB.stars = Number(v); render(); }
   else if (a === 'sendfb' || a === 'copyfb') {
     const ta = document.getElementById('fbt'); if (ta) FB.text = ta.value;
