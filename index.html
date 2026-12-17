@@ -149,12 +149,12 @@ body.tabs-on .cta,body.tabs-on .ctabar{bottom:calc(86px + env(safe-area-inset-bo
 <script>
 {
 const IMG = n => 'img/' + n + '.webp';
-// Bagha's animated clips, by mood. Shown as a full-width jungle scene, or inside the circle (switch in the Demo tab).
+// Bagha's animated clips, by mood, shown inside the circle.
 const VID = {happy:'happy', ready:'happy', waiting:'happy', cute:'happy', sad:'sad', tears:'crying', back:'welcome', sleepy:'sleeping', cheer:'celebrate', talk:'talking'};
 const bagha = (pool, alt, size) => {
   const v = VID[pool]; if (!v) return `<div class="pet" style="width:${size}px;height:${size}px"><img src="${IMG(pick(pool))}" alt="${alt}" style="width:${Math.round(size * .82)}px"></div>`;
   const media = `<video src="vid/${v}.mp4" poster="vid/${v}.jpg" autoplay muted playsinline ${v === 'welcome' ? '' : 'loop'} preload="auto" aria-label="${alt}"></video>`;
-  return (ALL.style || 'scene') === 'scene' ? `<div class="scene">${media}</div>` : `<div class="pet vpet" style="width:${size}px;height:${size}px">${media}</div>`;
+  return `<div class="pet vpet" style="width:${size}px;height:${size}px">${media}</div>`;
 };
 // Several expressions per situation, so Bagha looks different each time he appears.
 const POOLS = {
@@ -730,8 +730,6 @@ V.test = () => {
   <button class="btn" data-act="go" data-v="feedback" style="background:#173B2E">Send feedback</button>
   <div class="card col"><span class="label">PRETEND TODAY IS</span><p class="big" style="font-size:24px">${esc(dayName(c.t))}</p>
   <p class="mute" style="font-size:14px">${esc(S.name)} · Last lesson: ${S.lastDone == null ? 'none yet' : esc(dayName(S.lastDone))} · Happiness ${c.happy}% · Streak ${c.streak}</p></div>
-  <div class="card col"><span class="label">BAGHA STYLE (TRY BOTH)</span>
-    <div class="row"><button class="chip ${(ALL.style || 'scene') === 'scene' ? 'on' : ''}" data-act="style" data-v="scene">Jungle scene</button><button class="chip ${ALL.style === 'circle' ? 'on' : ''}" data-act="style" data-v="circle">Circle</button></div></div>
   <button class="btn yellow" data-act="go" data-v="lock">Send ${esc(S.name)}’s lesson notification</button>
   <button class="btn" data-act="skip" data-v="1">Skip to tomorrow</button>
   <button class="btn ghost" data-act="skip" data-v="2">Skip 2 days</button>
@@ -816,7 +814,6 @@ document.addEventListener('click', e => {
   else if (a === 'replay') { startLesson(Number(v)); }
   else if (a === 'waitmsg') { toast('Your next lesson unlocks tomorrow. Bagha says: see you then!'); }
   else if (a === 'lockmsg') { toast('Finish the lessons before this one to unlock it'); }
-  else if (a === 'style') { ALL.style = v; save(); render(); toast(v === 'scene' ? 'Jungle scene' : 'Circle'); }
   else if (a === 'star') { FB.stars = Number(v); render(); }
   else if (a === 'sendfb' || a === 'copyfb') {
     const ta = document.getElementById('fbt'); if (ta) FB.text = ta.value;
