@@ -136,6 +136,12 @@ body.tabs-on .cta,body.tabs-on .ctabar{bottom:calc(86px + env(safe-area-inset-bo
 .step.locked .stitle{color:var(--mute)}
 .stitle{font-weight:900;font-size:16px}
 .ctabar{display:flex;flex-direction:column;gap:10px;background:var(--bg);box-shadow:0 0 0 10px var(--bg)}
+.plan{position:relative;display:flex;align-items:center;gap:12px;width:100%;background:#fff;border:3px solid var(--line);border-radius:20px;padding:16px;color:var(--ink)}
+.plan.on{border-color:var(--green);background:var(--mint)}
+.badge{position:absolute;top:-11px;right:14px;background:var(--orange);color:#fff;font-weight:900;font-size:11px;letter-spacing:.5px;border-radius:999px;padding:3px 10px}
+.tick{width:26px;height:26px;border-radius:50%;background:var(--green);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:900;flex:none}
+.linkbtn{background:none;border:0;color:var(--mute);font-weight:800;text-decoration:underline;font-size:13px;padding:4px}
+.gate{position:fixed;inset:0;z-index:9;background:rgba(23,59,46,.55);display:flex;align-items:center;justify-content:center;padding:18px}
 .toast{position:fixed;left:50%;bottom:88px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:999px;font-weight:800;font-size:14px;z-index:5}
 </style>
 <main id="app" aria-live="polite"><p class="mute">Loading Bagha…</p></main>
@@ -390,7 +396,7 @@ V.hello = () => `
     <p style="font-weight:700;font-size:17px">One 3-minute lesson a day keeps him happy. Bagha will send a reminder when it’s lesson time.</p>
   </div>
   <div class="card row" style="gap:12px"><span class="appicon"><img src="img/face.webp" alt=""></span><div><p style="font-weight:900">Daily reminder</p><p class="mute" style="font-size:14px">${S.track === 'kids' ? 'After school, 4pm' : 'Evening, 7pm'} · change any time</p></div></div>
-  <div class="ctabar"><button class="btn yellow" data-act="go" data-v="intro">Start first lesson</button>
+  <div class="ctabar"><button class="btn yellow" data-act="obpay">Start first lesson</button>
   <button class="btn ghost" data-act="go" data-v="home">Look around first</button></div>`;
 
 const lessonNo = (P) => { const Q = P || S; return Math.max(0, (Q.lessons[Q.track] || 0) - (cur(Q).doneToday ? 1 : 0)); }; // bonus round replays today's
@@ -471,7 +477,8 @@ V.intro = () => {
   </div>
   <div class="col" style="gap:8px"><span class="label">${les.kind === 'chat' ? 'A REAL CHAT WITH ' + esc(les.who.toUpperCase()) + ' · YOU’LL SAY' : 'YOU’LL LEARN TO SAY'}</span>
     ${(les.kind === 'chat' ? [...new Set(les.lines.filter(l => l[0] === 'you').map(l => l[1]))] : les.ids).map((id, i) => `<div class="learn"><b>${i + 1}</b>${esc(enOf(id))}</div>`).join('')}</div>
-  <button class="btn yellow cta" data-act="start" style="font-size:20px;min-height:60px;margin-top:auto">Let’s go!</button>`;
+  ${lessonLocked(lessonNo()) ? `<div class="card row" style="gap:12px;background:#FFF1C9"><span style="font-size:28px">🔒</span><div><p style="font-weight:900">Unit ${les.unit + 1} needs a subscription</p><p class="mute" style="font-size:14px">Unit 1 is free. Try everything free for 7 days.</p></div></div>
+  <button class="btn yellow cta" data-act="unlock" style="font-size:20px;min-height:60px;margin-top:auto">Unlock with a free trial</button>` : `<button class="btn yellow cta" data-act="start" style="font-size:20px;min-height:60px;margin-top:auto">Let’s go!</button>`}`;
 };
 
 V.learners = () => `
@@ -660,6 +667,45 @@ V.lesson = () => {
     <div class="col">${opts}</div>${fb}${nextBtn(L.pick)}`;
 };
 
+// ---------- paywall (demo: no real payment is taken) ----------
+let PW = {plan: 'year', next: 'home', close: 'home', gate: null};
+const FREE_UNITS = 1; // Unit 1 is free for everyone
+const lessonLocked = (idx) => { const ls = LESSONS[S.track], l = ls[idx % ls.length]; return !ALL.premium && l.unit >= FREE_UNITS; };
+const openPaywall = (next, close) => { PW = {plan: 'year', next: next || 'home', close: close || next || 'home', gate: null}; view = 'paywall'; render(); window.scrollTo(0, 0); };
+V.paywall = () => {
+  const yr = PW.plan === 'year';
+  const plan = (id, title, price, sub, badge) => `<button class="plan ${PW.plan === id ? 'on' : ''}" data-act="plan" data-v="${id}" aria-pressed="${PW.plan === id}">
+      ${badge ? `<span class="badge">${badge}</span>` : ''}
+      <span class="col" style="gap:2px;flex:1;text-align:left"><span style="font-weight:900;font-size:18px">${title}</span><span class="mute" style="font-size:14px">${sub}</span></span>
+      <span class="big" style="font-size:22px">${price}</span></button>`;
+  const gate = PW.gate ? `<div class="gate" role="dialog" aria-modal="true" aria-label="Grown-ups only">
+      <div class="card col" style="gap:12px;max-width:360px;width:100%">
+        <span class="label" style="color:var(--green)">GROWN-UPS ONLY</span>
+        <h2 style="font-size:26px">What is ${PW.gate.a} × ${PW.gate.b}?</h2>
+        <p class="mute" style="font-size:14px">So children can’t start a subscription by themselves.</p>
+        <input id="gateans" class="name" inputmode="numeric" autocomplete="off" aria-label="Answer" style="font-size:24px">
+        <button class="btn yellow" data-act="gateok">Continue</button>
+        <button class="btn ghost" data-act="gateno">Cancel</button>
+      </div></div>` : '';
+  return `
+  <div class="row between"><span></span><button class="x" data-act="pwclose" aria-label="Close"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19" stroke="#4A5D54" stroke-width="2.5" stroke-linecap="round"/></svg></button></div>
+  <div class="col center" style="gap:6px">
+    ${bagha('cheer', 'Bagha jumping for joy', 170)}
+    <h1 style="font-size:32px;line-height:1.1">Keep Bagha happy every day</h1>
+    <p class="mute">Sylheti for the whole family, voiced by real Sylheti speakers.</p>
+  </div>
+  <div class="card col" style="gap:10px">
+    ${['Every lesson, with new ones added every month', 'Every learner in the family, one price', 'Bagha’s moods, streaks and daily scores', 'Real family voices, not robots'].map(t => `<div class="row" style="gap:10px"><span class="tick">✓</span><span style="font-weight:800">${t}</span></div>`).join('')}
+  </div>
+  ${plan('year', 'Yearly', '£39.99', '7 days free, then £3.33 a month', 'BEST VALUE')}
+  ${plan('month', 'Monthly', '£5.99', 'Billed every month, no free trial', '')}
+  <div class="ctabar"><button class="btn yellow" data-act="trial">${yr ? 'Start 7-day free trial' : 'Subscribe for £5.99 a month'}</button>
+  <button class="btn ghost" data-act="pwclose">${PW.close === 'intro' ? 'Maybe later, try a free lesson' : 'Maybe later'}</button></div>
+  <p class="mute" style="font-size:12px;text-align:center">${yr ? 'Free for 7 days, then £39.99 a year.' : '£5.99 a month.'} Renews automatically until you cancel. Cancel any time in your phone’s subscription settings.</p>
+  <div class="row" style="justify-content:center;gap:16px;font-size:13px"><button class="linkbtn" data-act="restore">Restore purchases</button><button class="linkbtn" data-act="toastmsg" data-v="Terms page goes here">Terms</button><button class="linkbtn" data-act="toastmsg" data-v="Privacy policy goes here">Privacy</button></div>
+  ${gate}`;
+};
+
 V.done = () => {
   const r = lastResult, c = cur();
   const title = r.wasSad ? 'You came back!' : 'Well done!';
@@ -675,7 +721,7 @@ V.done = () => {
   <div class="card"><div class="row between"><span class="label">HAPPINESS</span><span class="big" style="font-size:20px">${r.before}% → ${r.after}%</span></div><div class="bar" style="margin-top:8px"><i style="width:${r.after}%;background:${moodColor(r.after)}"></i></div></div>
   ${r.usedShield ? '<div class="warn">Your streak shield saved your streak!</div>' : ''}
   <div class="card" style="background:#FFC845"><span class="label" style="color:#3B2314">TONIGHT'S CHALLENGE</span><p class="big" style="font-size:22px;margin-top:4px">Say “${esc(sayOf(L.ids[0]))}” to someone at home</p></div>
-  <button class="btn cta" data-act="go" data-v="home" style="margin-top:auto">Finish</button>`;
+  <button class="btn cta" data-act="finish" style="margin-top:auto">Finish</button>`;
 };
 
 V.league = () => {
@@ -734,6 +780,8 @@ V.test = () => {
   <button class="btn" data-act="skip" data-v="1">Skip to tomorrow</button>
   <button class="btn ghost" data-act="skip" data-v="2">Skip 2 days</button>
   <button class="btn ghost" data-act="skip" data-v="5">Skip 5 days</button>
+  <div class="card row between"><div><span class="label">SUBSCRIPTION (DEMO)</span><p style="font-weight:900">${ALL.premium ? (ALL.premium === 'year' ? 'Yearly, free trial' : 'Monthly') : 'Free: Unit 1 only'}</p></div>
+    ${ALL.premium ? '<button class="chip" data-act="resetsub">Back to free</button>' : '<button class="chip on" data-act="unlock">See paywall</button>'}</div>
   <button class="btn ghost" data-act="reset" style="border-color:#B3261E;color:#B3261E">Start again from Meet Bagha</button>
   <p class="mute" style="font-size:13px">Starting again removes every learner on this phone.</p>`;
 };
@@ -774,6 +822,7 @@ function render() {
 const shuffle = a => a.slice().sort(() => Math.random() - .5);
 const words = id => sayOf(id).replace(/[?!.,]/g, '').split(/\s+/).filter(Boolean);
 function startLesson(idx) {
+  if (lessonLocked(idx != null ? idx : lessonNo())) { openPaywall('home'); return; }
   const ls = LESSONS[S.track], practice = idx != null, n = practice ? idx : lessonNo(), les = ls[n % ls.length];
   const pool = Object.keys(PH).filter(k => PH[k].track === S.track);
   const learned = ls.slice(0, Math.min(n, ls.length)).flatMap(l => l.ids).filter(k => !les.ids.includes(k));
@@ -815,6 +864,22 @@ document.addEventListener('click', e => {
   else if (a === 'replay') { startLesson(Number(v)); }
   else if (a === 'waitmsg') { toast('Your next lesson unlocks tomorrow. Bagha says: see you then!'); }
   else if (a === 'lockmsg') { toast('Finish the lessons before this one to unlock it'); }
+  else if (a === 'obpay') { if (ALL.premium) { view = 'intro'; render(); } else openPaywall('intro'); }
+  else if (a === 'finish') { if (!ALL.premium && !ALL.pwSeen) { ALL.pwSeen = true; save(); openPaywall('home'); } else { view = 'home'; render(); window.scrollTo(0, 0); } }
+  else if (a === 'plan') { PW.plan = v; render(); }
+  else if (a === 'trial') { PW.gate = {a: 3 + Math.floor(Math.random() * 6), b: 4 + Math.floor(Math.random() * 5)}; render(); setTimeout(() => { const i = document.getElementById('gateans'); if (i) i.focus(); }, 50); }
+  else if (a === 'gateno') { PW.gate = null; render(); }
+  else if (a === 'gateok') {
+    const i = document.getElementById('gateans'); const ok = i && Number(i.value) === PW.gate.a * PW.gate.b;
+    if (!ok) { toast('Not quite. Ask a grown-up to help.'); return; }
+    ALL.premium = PW.plan; save(); PW.gate = null; toast(PW.plan === 'year' ? 'Free trial started (demo, no payment taken)' : 'Subscribed (demo, no payment taken)');
+    view = PW.next; render(); window.scrollTo(0, 0);
+  }
+  else if (a === 'pwclose') { view = PW.close; render(); window.scrollTo(0, 0); }
+  else if (a === 'restore') { toast(ALL.premium ? 'Your subscription is already active' : 'No subscription found on this account'); }
+  else if (a === 'toastmsg') { toast(v); }
+  else if (a === 'unlock') { openPaywall(view === 'test' ? 'home' : 'intro', 'home'); }
+  else if (a === 'resetsub') { ALL.premium = false; ALL.pwSeen = false; save(); render(); toast('Back to the free version'); }
   else if (a === 'star') { FB.stars = Number(v); render(); }
   else if (a === 'sendfb' || a === 'copyfb') {
     const ta = document.getElementById('fbt'); if (ta) FB.text = ta.value;
