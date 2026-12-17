@@ -317,6 +317,11 @@ function complete() {
 }
 
 // ---------- audio ----------
+// Plays a clip once, quietly giving up if the phone blocks it.
+function sayOnce(id) {
+  const a = recOf(id).audio; if (!a) return;
+  try { if (player) player.pause(); player = new Audio(a); player.loop = false; player.play().catch(() => {}); } catch (e) {}
+}
 let player = null;
 function play(id, slow) {
   const a = recOf(id).audio;
@@ -754,10 +759,13 @@ let FB = {stars:0, text:''};
 let lastKey = '';
 function render() {
   const key = view + (L ? ':' + L.i : '');
-  if (key !== lastKey) { seed++; lastKey = key; }
+  const arrived = key !== lastKey;
+  if (arrived) { seed++; lastKey = key; }
   if (!S && !['meet', 'who', 'age', 'name'].includes(view)) view = 'meet';
   const fn = V[view] || V.home;
   app.innerHTML = fn();
+  // On the lesson start page Bagha says "Kita khobor?" once, as the page opens.
+  if (arrived && view === 'intro' && S) { const c = cur(); if (!(c.missed >= 2 || c.happy < 45)) sayOnce('k1'); }
   app.classList.toggle('has-cta', !!app.querySelector('.cta'));
   app.classList.toggle('has-bar', !!app.querySelector('.ctabar'));
   if (view === 'studio' && !OWNER) view = 'home';
