@@ -76,6 +76,12 @@ input[type=text]{width:100%;font-size:16px;font-weight:800;border:2px solid var(
 .lg{display:flex;align-items:center;gap:10px;background:#fff;border-radius:16px;padding:10px 12px;border:3px solid #fff}
 .lg.me{border-color:var(--green)}
 .lg img{width:44px;flex:none}
+.askin{display:flex;gap:8px;align-items:center;background:#fff;border:3px solid var(--line);border-radius:999px;padding:6px 6px 6px 16px}
+.askin input{flex:1;min-width:0;border:0;outline:0;font:inherit;font-size:17px;font-weight:700;background:transparent;color:var(--ink)}
+.mic{width:96px;height:96px;border-radius:50%;border:0;background:var(--green);color:#fff;display:flex;align-items:center;justify-content:center;align-self:center;box-shadow:0 6px 0 #075C40}
+.mic.on{background:#D2366E;box-shadow:0 6px 0 #9E1F4F;animation:micpulse 1.2s ease-in-out infinite}
+@keyframes micpulse{50%{transform:scale(1.06)}}
+.heard{min-height:24px;text-align:center;font-weight:800;color:var(--ink);font-size:17px}
 .lcard{display:flex;align-items:center;gap:8px;border-radius:24px;padding:18px 14px 18px 18px;overflow:hidden}
 .lpet{width:112px;height:112px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;flex:none}
 .lpet img{width:94px}
@@ -235,6 +241,18 @@ const UNITS = {
 };
 const LESSONS = {};
 for (const tr in UNITS) LESSONS[tr] = UNITS[tr].flatMap((u, ui) => u.items.map(it => Object.assign({unit: ui}, it)));
+// Extra words Ask Bagha knows, from the phrase catalogue. Drafts until the family checks them.
+const XB = [
+  ['Goodbye','Biday'],['No','Na'],['No, thank you (politely)','Ji na'],['Yes','Oy'],['Please','Doya kori'],['Thank you|thanks','Dhonnobad'],
+  ['See you later','Fore dekha oibo'],['What does this mean?','Itar mane kita?'],["I'm learning Sylheti",'Ami Sylheti hikram'],
+  ['Mum|mother|mummy','Amma'],['Dad|father|daddy','Baba'],["Mum's mum|grandma|nan",'Nani'],["Mum's dad|grandad",'Nana'],["Dad's dad",'Dada'],
+  ['Brother','Bai'],['Sister','Bon'],["Mum's brother|uncle",'Mama'],["Dad's sister|auntie",'Fufu'],['Baby','Bassa'],['I miss you','Tumare mone kori'],
+  ["I'm thirsty",'Amar fiyash lagse'],['Fish','Mas'],['Curry','Salon'],['Chicken','Murgi'],['Egg','Anda'],['Lentils|dal','Dal'],['Milk','Dud'],['Tea','Sa'],
+  ['Roti|bread','Ruti'],['Spicy|hot','Jal'],['How much is this?','Iktar dam koto?'],['Sleep well|good night','Bala kori gumao'],['Wake up','Uto!'],
+  ['Come and eat','Khaito ao'],['Wash your hands','Hat dou'],["Let's go",'Sol zai'],['Where is it?','Ita khoi?'],['Well done','Shabash!'],
+  ['One','Ek'],['Two','Dui'],['Three','Tin'],['Four','Sair'],['Five','Pas'],['Six','Soy'],['Seven','Hat'],['Eight','At'],['Nine','Noy'],['Ten','Dosh'],
+  ['What is this?','Ita kita?'],['Why?','Kene?'],['Who?','Ke?'],["I'm happy",'Ami khushi'],["I'm sad",'Amar mon kharap'],["I'm tired",'Ami thaki gesi']
+].map(([en, rom]) => ({en: en.split('|')[0], alts: en.split('|'), rom, draft: true}));
 
 
 // ---------- saved progress (this phone) ----------
@@ -536,6 +554,11 @@ V.home = () => {
     <span class="lpet"><img src="${IMG(pick('talk', 3))}" alt=""></span>
   </div>
   <button class="btn yellow" data-act="go" data-v="intro">${c.missed >= 2 ? 'Cheer him up' : 'Start lesson'}</button>`}
+  <button class="card row" data-act="askopen" style="border:0;width:100%;text-align:left;gap:12px">
+    <span class="pet" style="width:56px;height:56px;flex:none"><img src="${IMG(pick('talk', 5))}" alt="" style="width:48px"></span>
+    <span class="col" style="gap:2px;flex:1"><span style="font-family:'Baloo 2',sans-serif;font-weight:800;font-size:21px">Ask Bagha</span><span class="mute" style="font-size:13px">“What does it mean?” “How do I say…?”</span></span>
+    <svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true" style="flex:none;color:var(--green)"><rect x="9" y="3" width="6" height="12" rx="3" fill="currentColor"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>
+  </button>
   ${homeScore(c)}
   ${c.missed >= 2 ? `<div class="warn">Today's nudge would say: “${esc(m.t)}. ${esc(m.m)}”</div>` : ''}
   <div class="card">
@@ -797,6 +820,135 @@ V.feedback = () => `
   <button class="btn yellow" data-act="sendfb">Send on WhatsApp</button>
   <button class="btn ghost" data-act="copyfb">Copy my feedback</button>
   <p class="mute" style="font-size:13px;text-align:center">WhatsApp opens with your message ready. Send it to whoever shared Bagha with you.</p>`;
+// ---------- Ask Bagha ----------
+// Listens in English (the phone's speech recognition), then matches what was heard
+// against the phrases Bagha knows. Sylheti heard by an English listener comes out
+// misspelt, so Sylheti is matched by its consonant 'shape' as well as its spelling.
+let ASK = {listening:false, heard:'', res:null}; let DICT = null; let recog = null;
+const anorm = s => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[’‘`]/g, "'")
+  .replace(/\bwhat's\b/g, 'what is').replace(/\bi'm\b/g, 'i am').replace(/\bdon't\b/g, 'do not').replace(/\bcan't\b/g, 'cannot').replace(/\blet's\b/g, 'let us')
+  .replace(/\bmum's\b/g, 'mums').replace(/\bdad's\b/g, 'dads').replace(/\([^)]*\)/g, ' ').replace(/[^a-z0-9 ]+/g, ' ').replace(/\s+/g, ' ').trim();
+const skel = s => anorm(s).replace(/kh|x|q|ck|c(?!h)/g, 'k').replace(/gh/g, 'g').replace(/ch|sh/g, 's').replace(/ph/g, 'f').replace(/th/g, 't').replace(/dh/g, 'd')
+  .replace(/bh|v|w/g, 'b').replace(/z/g, 'j').replace(/[aeiouyh ]+/g, '').replace(/(.)\1+/g, '$1');
+function lev(a, b) {
+  if (!a.length || !b.length) return Math.max(a.length, b.length);
+  let prev = Array.from({length: b.length + 1}, (_, i) => i);
+  for (let i = 1; i <= a.length; i++) { const row = [i]; for (let j = 1; j <= b.length; j++) row[j] = Math.min(prev[j] + 1, row[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); prev = row; }
+  return prev[b.length];
+}
+const simil = (a, b) => (a || b) ? 1 - lev(a, b) / Math.max(a.length, b.length) : 0;
+const DROP = new Set(['a', 'the', 'in', 'sylheti', 'silheti', 'bengali', 'bangla', 'please', 'word', 'phrase', 'for', 'my']);
+const toks = s => anorm(s).split(' ').filter(w => w && !DROP.has(w));
+function askBank() {
+  const ph = Object.keys(PH).map(id => ({id, en: PH[id].en, alts: [PH[id].en], rom: romOf(id), draft: false}));
+  const have = new Set(ph.map(x => anorm(x.rom)));
+  return ph.concat(XB.filter(x => !have.has(anorm(x.rom))));
+}
+function scoreSyl(q, x) { const r = x.rom.replace(/…/g, ''); return Math.max(simil(anorm(q), anorm(r)), 0.95 * simil(skel(q), skel(r))); }
+function scoreEn(q, x) {
+  const qt = toks(q); let best = 0;
+  for (const alt of x.alts) {
+    const at = toks(alt); if (!at.length || !qt.length) continue;
+    const both = at.filter(w => qt.includes(w)).length;
+    best = Math.max(best, both / new Set([...at, ...qt]).size, 0.9 * simil(qt.join(' '), at.join(' ')));
+  }
+  return best;
+}
+const LANG = '(?:\\s+in\\s+(?:sylheti|silheti|bengali|bangla|english))?';
+function askIntent(text) {
+  const q = anorm(text).replace(/^(?:hey |hi |ok |okay )?bagha\s*/, '');
+  let m;
+  if ((m = q.match(new RegExp('^(?:what|wat)\\s+(?:does|do|is)\\s+(.+?)\\s+means?' + LANG + '$'))) || (m = q.match(/(?:meaning of|translate)\s+(.+)$/)))
+    return {kind: 'mean', q: m[1]};
+  if ((m = q.match(new RegExp('^how\\s+(?:do|would|can|should)\\s+(?:i|you|we)\\s+say\\s+(.+?)' + LANG + '$'))) || (m = q.match(new RegExp('^how\\s+to\\s+say\\s+(.+?)' + LANG + '$')))
+    || (m = q.match(/^what\s+is\s+(.+?)\s+in\s+(?:sylheti|silheti|bengali|bangla)$/)) || (m = q.match(new RegExp('^say\\s+(.+?)' + LANG + '$'))))
+    return {kind: 'say', q: m[1]};
+  return {kind: 'any', q};
+}
+function askBagha(text) {
+  text = String(text || '').trim(); if (!text) return;
+  const it = askIntent(text), bank = askBank();
+  const rank = (fn) => bank.map(x => ({x, s: fn(it.q.replace(/^(?:the word|the phrase)\s+/, ''), x)})).sort((a, b) => b.s - a.s);
+  let kind = it.kind, ranked;
+  if (kind === 'mean') ranked = rank(scoreSyl);
+  else if (kind === 'say') ranked = rank(scoreEn);
+  else { const a = rank(scoreSyl), b = rank(scoreEn); if (a[0].s >= b[0].s) { kind = 'mean'; ranked = a; } else { kind = 'say'; ranked = b; } }
+  const top = ranked[0];
+  if (top.s >= 0.62) ASK.res = {text, kind, x: top.x};
+  else if (top.s >= 0.4) ASK.res = {text, kind, maybe: ranked.slice(0, 3).filter(r => r.s >= 0.3).map(r => r.x)};
+  else {
+    ASK.res = {text, kind, none: true};
+    ALL.asked = (ALL.asked || []).filter(a => a.q !== text).concat([{q: text, d: today()}]).slice(-30); save();
+  }
+  ASK.heard = ''; render();
+}
+function askAnswer(r) {
+  const x = r.x;
+  const line = r.kind === 'mean' ? `“${esc(withName(x.rom))}” means “${esc(withName(x.en))}”` : `Say “${esc(withName(x.rom))}”`;
+  const sub = r.kind === 'mean' ? '' : `<p class="mute" style="text-align:center;margin-top:-4px">for “${esc(withName(x.en))}”</p>`;
+  return `<div class="col center" style="gap:12px">${bagha('talk', 'Bagha answering', 150)}<p class="bubble" style="font-size:22px;text-align:center">${line}</p></div>${sub}
+    ${x.id && hasAudio(x.id) ? hearBtn(x.id, 'Hear it') + hearBtn(x.id, 'Hear it slowly', true, 'ghost') : `<p class="mute" style="text-align:center;font-size:13px">No recording of this one yet</p>`}
+    ${x.draft ? '<p class="mute" style="text-align:center;font-size:13px">New word: the family hasn’t checked this spelling yet</p>' : ''}`;
+}
+V.ask = () => {
+  const r = ASK.res, canTalk = !!(DICT || window.SpeechRecognition || window.webkitSpeechRecognition);
+  const asked = (ALL.asked || []).slice(-5).reverse();
+  let body;
+  if (ASK.listening) body = `<div class="col center" style="gap:8px">${bagha('talk', 'Bagha listening', 150)}<p class="bubble" style="font-size:20px">I’m listening…</p></div>`;
+  else if (!r) body = `<div class="col center" style="gap:8px">${bagha('happy', 'Bagha', 150)}<p class="bubble" style="font-size:20px;text-align:center">Ask me what a word means, or how to say something!</p></div>`;
+  else if (r.x) body = askAnswer(r);
+  else if (r.maybe) body = `<div class="col center" style="gap:8px">${bagha('waiting', 'Bagha thinking', 130)}<p class="bubble" style="font-size:20px">Did you mean…</p></div>
+    ${r.maybe.map((x, i) => `<button class="btn ghost" data-act="askpick" data-v="${i}" style="justify-content:space-between"><span class="rom">${esc(withName(x.rom))}</span><span class="mute" style="font-size:14px">${esc(withName(x.en))}</span></button>`).join('')}`;
+  else body = `<div class="col center" style="gap:8px">${bagha('sad', 'Bagha unsure', 130)}<p class="bubble" style="font-size:20px;text-align:center">I don’t know that one yet! I’ve saved it so my family can teach me.</p></div>`;
+  return `
+  <div class="row"><button class="x" data-act="go" data-v="home" aria-label="Back"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" stroke="#4A5D54" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></button><h1 style="font-size:30px">Ask Bagha</h1></div>
+  ${r && !ASK.listening ? `<p class="mute" style="text-align:center">You asked: “${esc(r.text)}”</p>` : ''}
+  ${body}
+  <p class="heard" id="askheard">${esc(ASK.heard)}</p>
+  ${canTalk ? `<button class="mic ${ASK.listening ? 'on' : ''}" data-act="mic" aria-label="${ASK.listening ? 'Stop listening' : 'Ask out loud'}"><svg width="40" height="40" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="12" rx="3" fill="currentColor"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg></button>
+  <p class="mute" style="text-align:center;font-size:13px;margin-top:-4px">${ASK.listening ? 'Tap to stop' : 'Tap and ask out loud'}</p>` : `<p class="mute" style="text-align:center;font-size:13px">Talking to Bagha doesn’t work in this browser. Type instead.</p>`}
+  <div class="askin"><input id="askq" type="text" placeholder="Or type: What does kita khobor mean?" autocomplete="off" maxlength="120"><button class="chip on" data-act="askgo">Ask</button></div>
+  <div class="row" style="flex-wrap:wrap;gap:8px;justify-content:center">
+    <button class="chip" data-act="askex" data-v="What does kita khobor mean?">What does kita khobor mean?</button>
+    <button class="chip" data-act="askex" data-v="How do I say water?">How do I say water?</button>
+    <button class="chip" data-act="askex" data-v="How do I say I love you?">How do I say I love you?</button>
+  </div>
+  ${asked.length ? `<div class="card col" style="gap:6px"><span class="label">BAGHA IS STILL LEARNING</span>${asked.map(a => `<p style="font-weight:700">“${esc(a.q)}”</p>`).join('')}<p class="mute" style="font-size:12px">Questions Bagha couldn’t answer. ${OWNER ? 'Add them to the catalogue and record them in Studio.' : 'The family will add them.'}</p></div>` : ''}`;
+};
+function askListenStart() {
+  ASK.heard = ''; ASK.res = null; let said = '';
+  if (DICT) {
+    ASK.listening = true; render();
+    DICT.start().catch(err => { ASK.listening = false; render(); toast(err && err.message === 'not_granted' ? 'Microphone not allowed. Type instead.' : 'Could not start listening'); });
+    return;
+  }
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) { toast('Talking doesn’t work here. Type instead.'); return; }
+  try {
+    recog = new SR(); recog.lang = 'en-GB'; recog.interimResults = true; recog.maxAlternatives = 1;
+    recog.onresult = ev => { let fin = '', part = ''; for (const r of ev.results) (r.isFinal ? (fin += r[0].transcript) : (part += r[0].transcript)); said = fin || part; ASK.heard = said; const h = document.getElementById('askheard'); if (h) h.textContent = said; };
+    recog.onerror = ev => { if (ev.error === 'not-allowed' || ev.error === 'service-not-allowed') toast('Microphone not allowed. Type instead.'); };
+    recog.onend = () => { ASK.listening = false; recog = null; if (said.trim()) askBagha(said); else { ASK.heard = ''; render(); } };
+    recog.start(); ASK.listening = true; render();
+  } catch (e) { ASK.listening = false; toast('Could not start listening'); render(); }
+}
+function askListenStop() {
+  if (DICT) { DICT.stop().catch(() => {}); return; }
+  if (recog) { try { recog.stop(); } catch (e) {} }
+}
+let DICT_TEXT = '';
+(async () => {
+  try { DICT = window.claude && window.claude.use ? await window.claude.use('dictation') : null; } catch (e) { DICT = null; }
+  if (!DICT) return;
+  DICT.onPartial(({text}) => { ASK.heard = (DICT_TEXT + ' ' + text).trim(); const h = document.getElementById('askheard'); if (h) h.textContent = ASK.heard; });
+  DICT.onFinal(({text}) => { DICT_TEXT = (DICT_TEXT + ' ' + text).trim(); ASK.heard = DICT_TEXT; const h = document.getElementById('askheard'); if (h) h.textContent = ASK.heard; });
+  DICT.onState(({state}) => {
+    if (state === 'listening') { DICT_TEXT = ''; return; }
+    if (state === 'idle' && ASK.listening) { ASK.listening = false; const t = DICT_TEXT || ASK.heard; DICT_TEXT = ''; if (t.trim()) askBagha(t); else render(); }
+  });
+  if (view === 'ask') render();
+})();
+
 let OWNER = false; // only the app's owner (you) sees Studio
 let FB = {stars:0, text:''};
 let lastKey = '';
@@ -857,7 +1009,12 @@ function readFile(id, file) {
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-act]'); if (!b || b.disabled) return;
   const a = b.dataset.act, v = b.dataset.v;
-  if (a === 'tab' || a === 'go') { view = v; render(); window.scrollTo(0, 0); }
+  if (a === 'tab' || a === 'go') { if (view === 'ask' && ASK.listening) askListenStop(); view = v; render(); window.scrollTo(0, 0); }
+  else if (a === 'askopen') { ASK = {listening:false, heard:'', res:null}; view = 'ask'; render(); window.scrollTo(0, 0); }
+  else if (a === 'mic') { if (ASK.listening) askListenStop(); else askListenStart(); }
+  else if (a === 'askgo') { const i = document.getElementById('askq'); askBagha(i && i.value); }
+  else if (a === 'askex') { askBagha(v); }
+  else if (a === 'askpick') { const x = ASK.res && ASK.res.maybe && ASK.res.maybe[Number(v)]; if (x) { ASK.res = {text: ASK.res.text, kind: ASK.res.kind, x}; render(); } }
   else if (a === 'ob') { OB = {track:null, age:'', name:''}; view = v; render(); window.scrollTo(0, 0); }
   else if (a === 'obtrack') { OB.track = v; OB.age = ''; view = 'age'; render(); }
   else if (a === 'obage') { OB.age = v; render(); setTimeout(() => { view = 'name'; render(); const i = document.getElementById('nm'); if (i) i.focus(); }, 250); }
@@ -927,7 +1084,7 @@ document.addEventListener('input', e => {
     document.getElementById('nmgo').disabled = !n;
   }
 });
-document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'nm') document.getElementById('nmgo').click(); });
+document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'nm') document.getElementById('nmgo').click(); if (e.key === 'Enter' && e.target.id === 'askq') askBagha(e.target.value); });
 document.addEventListener('change', e => {
   const f = e.target.closest('[data-file]'); if (f) { readFile(f.dataset.file, f.files[0]); return; }
   const r = e.target.closest('[data-rom]');
