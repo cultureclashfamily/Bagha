@@ -251,8 +251,9 @@ const XB = [
   ['Roti|bread','Ruti'],['Spicy|hot','Jal'],['How much is this?','Iktar dam koto?'],['Sleep well|good night','Bala kori gumao'],['Wake up','Uto!'],
   ['Come and eat','Khaito ao'],['Wash your hands','Hat dou'],["Let's go",'Sol zai'],['Where is it?','Ita khoi?'],['Well done','Shabash!'],
   ['One','Ek'],['Two','Dui'],['Three','Tin'],['Four','Sair'],['Five','Pas'],['Six','Soy'],['Seven','Hat'],['Eight','At'],['Nine','Noy'],['Ten','Dosh'],
-  ['What is this?','Ita kita?'],['Why?','Kene?'],['Who?','Ke?'],["I'm happy",'Ami khushi'],["I'm sad",'Amar mon kharap'],["I'm tired",'Ami thaki gesi']
-].map(([en, rom]) => ({en: en.split('|')[0], alts: en.split('|'), rom, draft: true}));
+  ['What is this?','Ita kita?'],['Why?','Kene?'],['Who?','Ke?'],["I'm happy",'Ami khushi'],["I'm sad",'Amar mon kharap'],["I'm tired",'Ami thaki gesi'],
+  ['Stupid|idiot','Makhal', 'adults', 'checked']
+].map(([en, rom, only, st]) => ({en: en.split('|')[0], alts: en.split('|'), rom, only, draft: st !== 'checked'}));
 
 
 // ---------- saved progress (this phone) ----------
@@ -842,9 +843,14 @@ const toks = s => anorm(s).split(' ').filter(w => w && !DROP.has(w));
 function askBank() {
   const ph = Object.keys(PH).map(id => ({id, en: PH[id].en, alts: [PH[id].en], rom: romOf(id), draft: false}));
   const have = new Set(ph.map(x => anorm(x.rom)));
-  return ph.concat(XB.filter(x => !have.has(anorm(x.rom))));
+  return ph.concat(XB.filter(x => !have.has(anorm(x.rom)) && (!x.only || !S || x.only === S.track)));
 }
-function scoreSyl(q, x) { const r = x.rom.replace(/…/g, ''); return Math.max(simil(anorm(q), anorm(r)), 0.95 * simil(skel(q), skel(r))); }
+function scoreSyl(q, x) {
+  const r = x.rom.replace(/…/g, ''), a = anorm(q), b = anorm(r);
+  if (a === b) return 1;
+  const sq = skel(q), sr = skel(r), sound = simil(sq, sr) * (Math.min(sq.length, sr.length) <= 3 ? 0.85 : 1);
+  return 0.5 * simil(a, b) + 0.5 * sound;
+}
 function scoreEn(q, x) {
   const qt = toks(q); let best = 0;
   for (const alt of x.alts) {
@@ -875,7 +881,7 @@ function askBagha(text) {
   else { const a = rank(scoreSyl), b = rank(scoreEn); if (a[0].s >= b[0].s) { kind = 'mean'; ranked = a; } else { kind = 'say'; ranked = b; } }
   const top = ranked[0];
   if (top.s >= 0.62) ASK.res = {text, kind, x: top.x};
-  else if (top.s >= 0.4) ASK.res = {text, kind, maybe: ranked.slice(0, 3).filter(r => r.s >= 0.3).map(r => r.x)};
+  else if (top.s >= 0.4) ASK.res = {text, kind, maybe: ranked.slice(0, 3).filter(r => r.s >= 0.3 && r.s >= top.s - 0.12).map(r => r.x)};
   else {
     ASK.res = {text, kind, none: true};
     ALL.asked = (ALL.asked || []).filter(a => a.q !== text).concat([{q: text, d: today()}]).slice(-30); save();
