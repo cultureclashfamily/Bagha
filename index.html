@@ -558,7 +558,8 @@ try {
   if (v && Array.isArray(v.profiles)) ALL = Object.assign(ALL, v, {profiles: v.profiles.map(p => Object.assign(fresh(), p))});
 } catch (e) {}
 let S = ALL.profiles.find(p => p.id === ALL.active) || ALL.profiles[0] || null;
-const save = () => { if (S) ALL.active = S.id; try { localStorage.setItem(LS, JSON.stringify(ALL)); } catch (e) {} };
+let DEMO = false; // onboarding demo (#onboarding, or when embedded in the flow page): sample answers, nothing saved
+const save = () => { if (DEMO) return; if (S) ALL.active = S.id; try { localStorage.setItem(LS, JSON.stringify(ALL)); } catch (e) {} };
 // Family pass: opening the app once with ?family in the link unlocks everything on that phone, for testing.
 try { if (/[?&#]family\b/i.test(location.search + location.hash) && ALL.premium !== 'family') { ALL.premium = 'family'; ALL.pwSeen = true; save(); } } catch (e) {}
 const COLORS = ['#F28C28', '#0B7A55', '#7A4FD0', '#D2366E', '#1F6FB2', '#8A6A00'];
@@ -669,16 +670,20 @@ function weekRow(c) {
 
 const V = {};
 V.meet = () => `
-  <div class="col center" style="padding-top:8px;gap:12px">
-    ${bagha('cheer', 'Bagha the tiger cub jumping for joy', 230)}
-    <h1 style="font-size:42px">Meet Bagha</h1>
-    <p style="font-size:18px;font-weight:700">A little tiger cub who loves Sylheti. He's your pet now, so look after him!</p>
-    <div class="row" style="gap:14px;justify-content:center;width:100%">
-      <div class="col center" style="gap:6px;flex:1">${bagha('cheer', 'Bagha excited', 92)}<p style="font-weight:800;font-size:14px">Learn with him<br>and he's over the moon</p></div>
-      <div class="col center" style="gap:6px;flex:1">${bagha('tears', 'Bagha crying', 92)}<p style="font-weight:800;font-size:14px">Forget him<br>and he cries</p></div>
-    </div>
+  <div class="col center" style="padding-top:12px;gap:14px">
+    ${bagha('cheer', 'Bagha the tiger cub jumping for joy', 260)}
+    <h1 style="font-size:44px">Meet Bagha</h1>
+    <p style="font-size:19px;font-weight:700">A little tiger cub who loves Sylheti. Learn with him every day and he’s over the moon!</p>
   </div>
-  <div class="ctabar"><button class="btn yellow" data-act="ob" data-v="who">Let's make Bagha happy</button></div>`;
+  <div class="ctabar"><button class="btn yellow" data-act="go" data-v="care">Next</button></div>`;
+
+V.care = () => `
+  <div class="col center" style="padding-top:12px;gap:14px">
+    ${bagha('tears', 'Bagha crying', 260)}
+    <h1 style="font-size:40px">But forget him… and he cries</h1>
+    <p style="font-size:19px;font-weight:700">Bagha’s your pet now. Just 3 minutes a day keeps him smiling.</p>
+  </div>
+  <div class="ctabar"><button class="btn yellow" data-act="ob" data-v="who">I’ll look after him</button></div>`;
 
 const OBSTEPS = ['who', 'name', 'age', 'why', 'level', 'goal', 'plan', 'first'];
 const obTop = n => `<div class="obtop"><button class="x" data-act="obback" aria-label="Back"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" stroke="#4A5D54" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></button><div class="steps">${OBSTEPS.map((x, i) => `<i class="${i < n ? 'on' : ''}"></i>`).join('')}</div><span style="width:44px"></span></div>`;
@@ -1318,7 +1323,7 @@ function render() {
   const key = view + (L ? ':' + L.i : '');
   const arrived = key !== lastKey;
   if (arrived) { seed++; lastKey = key; }
-  if (!S && !['meet', ...OBSTEPS].includes(view)) view = 'meet';
+  if (!S && !['meet', 'care', ...OBSTEPS].includes(view)) view = 'meet';
   const fn = V[view] || V.home;
   app.innerHTML = fn();
   app.classList.toggle('has-cta', !!app.querySelector('.cta'));
@@ -1421,7 +1426,7 @@ document.addEventListener('click', e => {
     if (a === 'sendfb') window.open('https://wa.me/?text=' + encodeURIComponent(msg), '_blank', 'noopener');
     else { try { navigator.clipboard.writeText(msg).then(() => toast('Copied. Paste it in a message.'), () => toast('Couldn’t copy on this phone')); } catch (e) { toast('Couldn’t copy on this phone'); } }
   }
-  else if (a === 'obback') { const i = OBSTEPS.indexOf(view); if (view === 'first' && OB.said) { OB.said = false; render(); return; } view = i > 0 ? OBSTEPS[i - 1] : (ALL.profiles.length ? 'learners' : 'meet'); render(); window.scrollTo(0, 0); }
+  else if (a === 'obback') { const i = OBSTEPS.indexOf(view); if (view === 'first' && OB.said) { OB.said = false; render(); return; } view = i > 0 ? OBSTEPS[i - 1] : (ALL.profiles.length ? 'learners' : 'care'); render(); window.scrollTo(0, 0); }
   else if (a === 'obname') { const nm = (OB.name || '').trim(); if (!nm) return; OB.name = nm; view = 'age'; render(); window.scrollTo(0, 0); }
   else if (a === 'switch') { S = ALL.profiles.find(p => p.id === v) || S; save(); view = 'home'; render(); window.scrollTo(0, 0); toast('Now learning: ' + S.name); }
   else if (a === 'notif') { view = cur().doneToday ? 'home' : 'intro'; render(); window.scrollTo(0, 0); }
@@ -1463,7 +1468,24 @@ document.addEventListener('change', e => {
   if (r) { const val = r.value.trim(); saveRec(r.dataset.rom, {rom: val && val !== PH[r.dataset.rom].rom ? val : null}).then(() => toast('Spelling saved')); }
 });
 
-render();
+// Onboarding demo: start at any step with sample answers filled in, saving nothing.
+function startDemo(step) {
+  DEMO = true; ALL = {offset:0, active:null, profiles:[], premium:false}; S = null;
+  const order = ['meet', 'care', ...OBSTEPS]; const at = Math.max(0, order.indexOf(step));
+  OB = {track:'adults', gender:'man', name:'Sam', age:'25–34', why:['inlaws', 'kids'], level:'few', goal:'5', remind:'Evening · 7pm', pid:null, said:false};
+  if (at <= order.indexOf('who')) OB = {track:null, gender:'', age:'', name:'', why:[], level:'', goal:'', remind:'', pid:null, said:false};
+  if (at >= order.indexOf('plan')) { const p = Object.assign(fresh(), {name: OB.name, age: OB.age, track: OB.track, gender: OB.gender, why: OB.why, level: OB.level, goal: OB.goal, remind: OB.remind, startDay: today()}); ALL.profiles.push(p); S = p; OB.pid = p.id; }
+  view = order[at]; render(); window.scrollTo(0, 0);
+}
+if (location.hash === '#onboarding') startDemo('meet'); else render();
+(async () => {
+  try {
+    const em = window.claude && window.claude.use ? await window.claude.use('embed') : null;
+    if (!em) return;
+    const go = i => { if (i && i.demo === 'onboarding') startDemo(typeof i.step === 'string' ? i.step : 'meet'); };
+    go(em.input()); em.onInput(go);
+  } catch (e) {}
+})();
 
 // Only the owner (and editors) see Studio.
 (async () => {
