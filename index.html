@@ -275,6 +275,8 @@ try {
 } catch (e) {}
 let S = ALL.profiles.find(p => p.id === ALL.active) || ALL.profiles[0] || null;
 const save = () => { if (S) ALL.active = S.id; try { localStorage.setItem(LS, JSON.stringify(ALL)); } catch (e) {} };
+// Family pass: opening the app once with ?family in the link unlocks everything on that phone, for testing.
+try { if (/[?&#]family\b/i.test(location.search + location.hash) && ALL.premium !== 'family') { ALL.premium = 'family'; ALL.pwSeen = true; save(); } } catch (e) {}
 const COLORS = ['#F28C28', '#0B7A55', '#7A4FD0', '#D2366E', '#1F6FB2', '#8A6A00'];
 const colorOf = p => COLORS[Math.max(0, ALL.profiles.indexOf(p)) % COLORS.length];
 const avatar = (p, size) => `<span class="ava" style="width:${size}px;height:${size}px;font-size:${Math.round(size * .45)}px;background:${colorOf(p)}">${esc((p.name || '?').trim().charAt(0).toUpperCase())}</span>`;
@@ -816,7 +818,7 @@ V.test = () => {
   <button class="btn" data-act="skip" data-v="1">Skip to tomorrow</button>
   <button class="btn ghost" data-act="skip" data-v="2">Skip 2 days</button>
   <button class="btn ghost" data-act="skip" data-v="5">Skip 5 days</button>
-  <div class="card row between"><div><span class="label">SUBSCRIPTION (DEMO)</span><p style="font-weight:900">${ALL.premium ? (ALL.premium === 'year' ? 'Yearly, free trial' : 'Monthly') : 'Free: Unit 1 only'}</p></div>
+  <div class="card row between"><div><span class="label">SUBSCRIPTION (DEMO)</span><p style="font-weight:900">${ALL.premium ? (ALL.premium === 'family' ? 'Family pass: everything free' : ALL.premium === 'year' ? 'Yearly, free trial' : 'Monthly') : 'Free: Unit 1 only'}</p></div>
     ${ALL.premium ? '<button class="chip" data-act="resetsub">Back to free</button>' : '<button class="chip on" data-act="unlock">See paywall</button>'}</div>
   <button class="btn ghost" data-act="reset" style="border-color:#B3261E;color:#B3261E">Start again from Meet Bagha</button>
   <p class="mute" style="font-size:13px">Starting again removes every learner on this phone.</p>`;
