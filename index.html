@@ -476,7 +476,7 @@ const UNITS = {
     {t: "Animals", items: [{t: "At the zoo", ids: ["k93", "k94", "k95", "k96"]}, {t: "On the farm", ids: ["k97", "k98", "k99", "k100"]}]},
     {t: "Playtime", items: [{t: "Let's play", ids: ["k101", "k102", "k103", "k104"]}, {t: "Fun and games", ids: ["k105", "k106", "k107", "k108"]}, {t: "I like it!", ids: ["k109", "k110", "k111", "k112"]}]},
     {t: "Busy days", items: [{t: "Getting ready", ids: ["k113", "k114", "k115", "k116"]}, {t: "Off to school", ids: ["k117", "k118", "k119", "k120"]}, {t: "Helping at home", ids: ["k121", "k122", "k123", "k124"]}]},
-    {t: "My family", items: [{t: "Brothers and sisters", ids: ["k125", "k126", "k127", "k128"]}, {t: "Mum and dad", ids: ["k129", "k130", "k131", "k132"]}]}
+    {t: "Family names", items: [{t: "Brothers and sisters", ids: ["k125", "k126", "k127", "k128"]}, {t: "Mum and dad", ids: ["k129", "k130", "k131", "k132"]}]}
   ],
   adults:[
     {t:'Meeting the family', items:[{t:'Meeting the in-laws', ids:['a1','a2','a4','a5']}, {t:'Keeping up on the phone', ids:['a6','a7','a8','a14']}]},
@@ -490,6 +490,15 @@ const UNITS = {
     {t: "Everyday life", items: [{t: "Yesterday", ids: ["a108", "a109", "a110", "a111"]}, {t: "Tomorrow", ids: ["a112", "a113", "a114", "a115"]}, {t: "Times of day", ids: ["a116", "a117", "a118", "a119"]}, {t: "At home", ids: ["a120", "a121", "a122", "a123"]}, {t: "Chores", ids: ["a124", "a125", "a126", "a127"]}, {t: "Hobbies", ids: ["a128", "a129", "a130", "a131"]}]}
   ]
 };
+// Recap at the end of each unit with two or more lessons: four phrases already learned in that unit,
+// one from each lesson in turn, so it reuses the family's recordings and needs nothing new.
+for (const tr in UNITS) for (const u of UNITS[tr]) {
+  const ls = u.items.filter(it => !it.recap);
+  if (ls.length < 2 || u.items.some(it => it.recap)) continue;
+  const ids = [];
+  for (let i = 0; ids.length < 4 && i < 16; i++) { const l = ls[i % ls.length], id = l.ids[Math.floor(i / ls.length) % l.ids.length]; if (!ids.includes(id)) ids.push(id); }
+  u.items.push({t: u.t + ' recap', ids, recap: true});
+}
 const LESSONS = {};
 for (const tr in UNITS) LESSONS[tr] = UNITS[tr].flatMap((u, ui) => u.items.map(it => Object.assign({unit: ui}, it)));
 // Extra words Ask Bagha knows, from the phrase catalogue. Drafts until the family checks them.
@@ -747,7 +756,7 @@ V.intro = () => {
     <h1 style="font-size:36px">${esc(les.t)}</h1>
     <p class="mute">${les.ids.length} phrases · about 3 minutes</p>
   </div>
-  <div class="col" style="gap:8px"><span class="label">${les.kind === 'chat' ? 'A REAL CHAT WITH ' + esc(les.who.toUpperCase()) + ' · YOU’LL SAY' : 'YOU’LL LEARN TO SAY'}</span>
+  <div class="col" style="gap:8px"><span class="label">${les.kind === 'chat' ? 'A REAL CHAT WITH ' + esc(les.who.toUpperCase()) + ' · YOU’LL SAY' : (les.recap ? 'RECAP · YOU’LL PRACTISE' : 'YOU’LL LEARN TO SAY')}</span>
     ${(les.kind === 'chat' ? [...new Set(les.lines.filter(l => l[0] === 'you').map(l => l[1]))] : les.ids).map((id, i) => `<div class="learn"><b>${i + 1}</b>${esc(enOf(id))}</div>`).join('')}</div>
   ${lessonLocked(lessonNo()) ? `<div class="card row" style="gap:12px;background:#FFF1C9"><span style="font-size:28px">🔒</span><div><p style="font-weight:900">Unit ${les.unit + 1} needs a subscription</p><p class="mute" style="font-size:14px">Unit 1 is free. Try everything free for 7 days.</p></div></div>
   <button class="btn yellow cta" data-act="unlock" style="font-size:20px;min-height:60px;margin-top:auto">Unlock with a free trial</button>` : `<button class="btn yellow cta" data-act="start" style="font-size:20px;min-height:60px;margin-top:auto">Let’s go!</button>`}`;
