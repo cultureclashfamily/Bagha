@@ -96,11 +96,19 @@ input[type=text]{width:100%;font-size:16px;font-weight:800;border:2px solid var(
 .pill{align-self:flex-start;border-radius:999px;padding:6px 12px;font-weight:900;font-size:13px}
 .ava{border-radius:50%;color:#fff;font-family:'Baloo 2',sans-serif;font-weight:800;display:flex;align-items:center;justify-content:center;flex:none;line-height:1}
 .obtop{display:flex;align-items:center;gap:10px}
-.steps{flex:1;display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.steps{flex:1;display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:5px}
 .steps i{height:8px;border-radius:999px;background:var(--line)}.steps i.on{background:var(--green)}
 .who{display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:#fff;border:3px solid var(--line);border-radius:24px;padding:14px;color:var(--ink)}
 .who .lpet{width:96px;height:96px;background:var(--mint)}.who .lpet img{width:84px}
 .who h3{font-size:24px}
+.ob4{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.ob4b{display:flex;flex-direction:column;align-items:center;gap:6px;background:#fff;border:3px solid var(--line);border-radius:20px;padding:14px 8px;font-family:'Baloo 2',sans-serif;font-weight:800;font-size:21px;color:var(--ink)}
+.ob4b .lpet{width:72px;height:72px}.ob4b .lpet img{width:64px}
+.ob4b.on,.obopt.on,.age.on{border-color:var(--green);background:#E6F4EE}
+.obopt{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:#fff;border:3px solid var(--line);border-radius:16px;padding:13px 14px;font-weight:800;font-size:17px;color:var(--ink);min-height:56px}
+.obtick{flex:none;width:26px;height:26px;border-radius:8px;border:2px solid var(--line);display:inline-flex;align-items:center;justify-content:center;font-weight:900;color:#fff;background:#fff}
+.obopt.on .obtick,.obtick.on{background:var(--green);border-color:var(--green)}
+.age.sm{font-family:inherit;font-size:15px;min-height:52px}
 .ages{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .age{min-height:64px;border:3px solid var(--line);background:#fff;border-radius:18px;font-family:'Baloo 2',sans-serif;font-weight:800;font-size:24px;color:var(--ink)}
 .age.on{border-color:var(--green);background:var(--mint);color:var(--green-d)}
@@ -661,49 +669,107 @@ function weekRow(c) {
 
 const V = {};
 V.meet = () => `
-  <div class="col center" style="padding-top:12px">
-    <div class="pet" style="width:260px;height:260px"><img src="${IMG('cute')}" alt="Bagha the tiger cub smiling with big eyes" style="width:216px"></div>
-    <h1 style="font-size:44px">Meet Bagha</h1>
-    <p style="font-size:19px;font-weight:700">Bagha loves helping others learn new languages, but he gets sad when you don't.</p>
-    <button class="btn yellow cta" data-act="ob" data-v="who" style="margin-top:14px">Let's make Bagha happy</button>
-    <p class="mute" style="font-size:13px">Learn Sylheti in 3 minutes a day</p>
-  </div>`;
+  <div class="col center" style="padding-top:8px;gap:12px">
+    ${bagha('cheer', 'Bagha the tiger cub jumping for joy', 230)}
+    <h1 style="font-size:42px">Meet Bagha</h1>
+    <p style="font-size:18px;font-weight:700">A little tiger cub who loves Sylheti. He's your pet now, so look after him!</p>
+    <div class="row" style="gap:14px;justify-content:center;width:100%">
+      <div class="col center" style="gap:6px;flex:1">${bagha('cheer', 'Bagha excited', 92)}<p style="font-weight:800;font-size:14px">Learn with him<br>and he's over the moon</p></div>
+      <div class="col center" style="gap:6px;flex:1">${bagha('tears', 'Bagha crying', 92)}<p style="font-weight:800;font-size:14px">Forget him<br>and he cries</p></div>
+    </div>
+  </div>
+  <div class="ctabar"><button class="btn yellow" data-act="ob" data-v="who">Let's make Bagha happy</button></div>`;
 
-const obTop = n => `<div class="obtop"><button class="x" data-act="obback" aria-label="Back"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" stroke="#4A5D54" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></button><div class="steps">${[1,2,3].map(i => `<i class="${i <= n ? 'on' : ''}"></i>`).join('')}</div><span style="width:44px"></span></div>`;
+const OBSTEPS = ['who', 'name', 'age', 'why', 'level', 'goal', 'plan', 'first'];
+const obTop = n => `<div class="obtop"><button class="x" data-act="obback" aria-label="Back"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" stroke="#4A5D54" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></button><div class="steps">${OBSTEPS.map((x, i) => `<i class="${i < n ? 'on' : ''}"></i>`).join('')}</div><span style="width:44px"></span></div>`;
+const isKid = () => OB && OB.track === 'kids';
+const obName = () => esc((OB && OB.name || '').trim() || (isKid() ? 'your child' : 'you'));
 
 V.who = () => `${obTop(1)}
   <h1 style="font-size:32px;margin-top:6px">${ALL.profiles.length ? 'Who else is learning?' : 'Who’s learning with Bagha?'}</h1>
   <p class="mute">Everyone gets their own Bagha to look after.</p>
-  <button class="who" data-act="obtrack" data-v="kids"><span class="lpet"><img src="${IMG('cheer')}" alt=""></span>
-    <span class="col" style="gap:4px"><h3>A child</h3><span class="mute" style="font-size:14px">Fun first words for home, Nani and Dada</span></span></button>
-  <button class="who" data-act="obtrack" data-v="adults"><span class="lpet"><img src="${IMG('p_smile2')}" alt=""></span>
-    <span class="col" style="gap:4px"><h3>A grown-up</h3><span class="mute" style="font-size:14px">Everyday Sylheti for family, in-laws and phone calls</span></span></button>`;
+  <div class="ob4">
+    ${[['man', 'A man', 'p_smile2'], ['woman', 'A woman', 'p_smile1'], ['boy', 'A boy', 'cheer'], ['girl', 'A girl', 'cute']].map(([v, t, im]) =>
+      `<button class="ob4b ${OB.gender === v ? 'on' : ''}" data-act="obwho" data-v="${v}"><span class="lpet"><img src="${IMG(im)}" alt=""></span><span>${t}</span></button>`).join('')}
+  </div>
+  <p class="mute" style="font-size:13px;text-align:center">For a child? Pick boy or girl and set it up together.</p>`;
 
-const AGES = {kids:['3–4','5–6','7–8','9–10','11–12','13+'], adults:['16–24','25–34','35–44','45–54','55–64','65+']};
-V.age = () => `${obTop(2)}
-  <h1 style="font-size:32px;margin-top:6px">${OB.track === 'kids' ? 'How old is your child?' : 'How old are you?'}</h1>
-  <p class="mute">${OB.track === 'kids' ? 'Bagha picks words and games to suit their age.' : 'So Bagha can pitch the lessons right.'}</p>
-  <div class="ages">${AGES[OB.track].map(a => `<button class="age ${OB.age === a ? 'on' : ''}" data-act="obage" data-v="${a}">${a}</button>`).join('')}</div>`;
-
-V.name = () => `${obTop(3)}
-  <h1 style="font-size:32px;margin-top:6px">${OB.track === 'kids' ? 'What’s your child’s name?' : 'What should Bagha call you?'}</h1>
+V.name = () => `${obTop(2)}
+  <h1 style="font-size:32px;margin-top:6px">${isKid() ? 'What’s your child’s name?' : 'What should Bagha call you?'}</h1>
   <div class="col center" style="margin-top:8px;gap:14px">
     <p class="bubble" id="hi">${OB.name ? 'Hi ' + esc(OB.name) + '!' : 'Hi there!'}</p>
-    <div class="pet" style="width:170px;height:170px"><img src="${IMG('talk')}" alt="Bagha waving hello" style="width:142px"></div>
+    ${bagha('talk', 'Bagha saying hello', 160)}
   </div>
-  <label class="label" for="nm">${OB.track === 'kids' ? 'CHILD’S NAME' : 'YOUR NAME'}</label>
-  <input type="text" id="nm" class="name" maxlength="18" autocomplete="off" placeholder="${OB.track === 'kids' ? 'e.g. Yusuf' : 'e.g. Sam'}" value="${esc(OB.name || '')}">
-  <button class="btn yellow cta" data-act="obname" id="nmgo" style="margin-top:auto" ${OB.name ? '' : 'disabled'}>Continue</button>`;
+  <label class="label" for="nm">${isKid() ? 'CHILD’S NAME' : 'YOUR NAME'}</label>
+  <input type="text" id="nm" class="name" maxlength="18" autocomplete="off" placeholder="${isKid() ? (OB.gender === 'girl' ? 'e.g. Amira' : 'e.g. Yusuf') : 'e.g. Sam'}" value="${esc(OB.name || '')}">
+  <div class="ctabar"><button class="btn yellow" data-act="obname" id="nmgo" ${OB.name ? '' : 'disabled'}>Continue</button></div>`;
 
-V.hello = () => `
-  <div class="col center" style="padding-top:18px">
-    ${bagha('cheer', 'Bagha jumping for joy', 240)}
-    <h1 style="font-size:38px">Bagha can’t wait to learn with ${esc(S.name)}!</h1>
-    <p style="font-weight:700;font-size:17px">One 3-minute lesson a day keeps him happy. Bagha will send a reminder when it’s lesson time.</p>
-  </div>
-  <div class="card row" style="gap:12px"><span class="appicon"><img src="img/face.webp" alt=""></span><div><p style="font-weight:900">Daily reminder</p><p class="mute" style="font-size:14px">${S.track === 'kids' ? 'After school, 4pm' : 'Evening, 7pm'} · change any time</p></div></div>
-  <div class="ctabar"><button class="btn yellow" data-act="obpay">Start first lesson</button>
-  <button class="btn ghost" data-act="go" data-v="home">Look around first</button></div>`;
+const AGES = {kids:['3–4','5–6','7–8','9–10','11–12','13+'], adults:['16–24','25–34','35–44','45–54','55–64','65+']};
+V.age = () => `${obTop(3)}
+  <h1 style="font-size:32px;margin-top:6px">${isKid() ? `How old is ${obName()}?` : `How old are you, ${obName()}?`}</h1>
+  <p class="mute">${isKid() ? 'Bagha picks words and games to suit their age.' : 'So Bagha can pitch the lessons right.'}</p>
+  <div class="ages">${AGES[OB.track].map(a => `<button class="age ${OB.age === a ? 'on' : ''}" data-act="obage" data-v="${a}">${a}</button>`).join('')}</div>`;
+
+const WHY = {
+  adults: [['inlaws', 'To talk to my in-laws', 'chat with your in-laws without the awkward silences'],
+           ['kids', 'So my children grow up speaking it', 'teach your children their first Sylheti words'],
+           ['elders', 'To speak with Nani, Dada and the elders', 'call Nani and Dada and actually follow the chat'],
+           ['roots', 'To reconnect with my roots', 'feel at home in your family’s language'],
+           ['partner', 'My partner’s family speak it', 'surprise your partner’s family'],
+           ['curious', 'I’m just curious', 'hold a real everyday conversation']],
+  kids:   [['elders', 'To talk to Nani and Dada', 'say hello to Nani and Dada in Sylheti'],
+           ['family', 'To chat with the family', 'join in at the dinner table'],
+           ['roots', 'To keep our language alive', 'grow up proud of the family’s language'],
+           ['fun', 'Because it’s fun!', 'play word games with Bagha every day']]
+};
+V.why = () => `${obTop(4)}
+  <h1 style="font-size:30px;margin-top:6px">${isKid() ? `Why is ${obName()} learning Sylheti?` : 'Why are you learning Sylheti?'}</h1>
+  <p class="mute">Pick as many as you like.</p>
+  <div class="col" style="gap:10px">${WHY[OB.track].map(([v, t]) => `<button class="obopt ${OB.why.includes(v) ? 'on' : ''}" data-act="obwhy" data-v="${v}"><span class="obtick">${OB.why.includes(v) ? '✓' : ''}</span>${t}</button>`).join('')}</div>
+  ${OB.why.length ? `<div class="row" style="gap:10px;align-items:center">${bagha('cheer', 'Bagha excited', 64)}<p class="bubble" style="font-size:16px">${OB.why.length > 1 ? 'Wow, that’s a lot of reasons!' : 'That’s a lovely reason!'}</p></div>` : ''}
+  <div class="ctabar"><button class="btn yellow" data-act="obwhygo" ${OB.why.length ? '' : 'disabled'}>Continue</button></div>`;
+
+const LEVELS = {adults: [['none', 'None yet'], ['few', 'A few words'], ['understand', 'I understand, but can’t really speak'], ['some', 'I can speak a little']],
+                kids:   [['none', 'None yet'], ['few', 'A few words'], ['understand', 'Understands, but doesn’t speak'], ['some', 'Speaks a little']]};
+V.level = () => `${obTop(5)}
+  <h1 style="font-size:30px;margin-top:6px">${isKid() ? `How much Sylheti does ${obName()} know?` : 'How much Sylheti do you know?'}</h1>
+  <p class="mute">No wrong answers. Bagha starts from wherever you are.</p>
+  <div class="col" style="gap:10px">${LEVELS[OB.track].map(([v, t]) => `<button class="obopt ${OB.level === v ? 'on' : ''}" data-act="oblevel" data-v="${v}">${t}</button>`).join('')}</div>`;
+
+const GOALS = [['3', '3 minutes a day', 'One lesson'], ['5', '5 minutes a day', 'Lesson and bonus round'], ['10', '10 minutes a day', 'Lesson, bonus round and Ask Bagha']];
+const REMIND = {adults: ['Morning · 8am', 'Lunchtime · 1pm', 'Evening · 7pm', 'Bedtime · 9pm'], kids: ['Before school · 8am', 'After school · 4pm', 'Teatime · 6pm', 'Bedtime · 7pm']};
+V.goal = () => `${obTop(6)}
+  <h1 style="font-size:30px;margin-top:6px">Pick a daily goal</h1>
+  <div class="col" style="gap:10px">${GOALS.map(([v, t, sub]) => `<button class="obopt ${OB.goal === v ? 'on' : ''}" data-act="obgoal" data-v="${v}"><span class="col" style="gap:2px"><span>${t}</span><span class="mute" style="font-size:13px;font-weight:700">${sub}</span></span></button>`).join('')}</div>
+  <p class="label" style="margin-top:6px">WHEN SHOULD BAGHA REMIND ${isKid() ? obName().toUpperCase() : 'YOU'}?</p>
+  <div class="ages">${REMIND[OB.track].map(r => `<button class="age sm ${OB.remind === r ? 'on' : ''}" data-act="obremind" data-v="${r}">${r}</button>`).join('')}</div>
+  <div class="ctabar"><button class="btn yellow" data-act="obgoalgo" ${OB.goal && OB.remind ? '' : 'disabled'}>Continue</button></div>`;
+
+V.plan = () => {
+  const outs = WHY[OB.track].filter(([v]) => OB.why.includes(v)).slice(0, 3).map(w => w[2]);
+  const start = {none: 'Starting from zero is perfect. Bagha begins with “hello”.', few: 'You already know a few words, so you’ll fly through the first lessons.',
+    understand: 'Understanding is the hard part. Bagha will get the words out of your head and into your mouth.', some: 'You’ve got a head start. Bagha will fill in the gaps.'}[OB.level] || '';
+  return `${obTop(7)}
+  <div class="col center" style="gap:8px">${bagha('cheer', 'Bagha jumping for joy', 150)}<p class="label">BAGHA’S PLAN FOR ${obName().toUpperCase()}</p></div>
+  <h1 style="font-size:28px;text-align:center">In 4 weeks, ${isKid() ? obName() + ' will' : 'you’ll'}…</h1>
+  <div class="card col" style="gap:10px">${outs.map(o => `<p class="row" style="gap:10px;font-weight:800"><span class="obtick on">✓</span>${o}</p>`).join('')}
+    <p class="row" style="gap:10px;font-weight:800"><span class="obtick on">✓</span>know over 50 everyday phrases</p></div>
+  <p class="mute" style="text-align:center">${start}</p>
+  <div class="card row" style="gap:12px">${bagha('tears', 'Bagha crying', 60)}<div><p style="font-weight:900">${OB.goal} minutes a day · ${esc(OB.remind)}</p><p class="mute" style="font-size:14px">Miss a day and Bagha cries. The reminder keeps him smiling.</p></div></div>
+  <div class="ctabar"><button class="btn yellow" data-act="obfirst">Learn ${isKid() ? 'the' : 'your'} first word</button></div>`;
+};
+
+V.first = () => `${obTop(8)}
+  ${OB.said ? `<div class="col center" style="gap:10px;padding-top:8px">${bagha('cheer', 'Bagha jumping for joy', 200)}
+      <h1 style="font-size:34px">Bagha is over the moon!</h1>
+      <p style="font-weight:700;font-size:17px">${isKid() ? obName() + ' just' : 'You just'} said ${isKid() ? (OB.gender === 'girl' ? 'her' : 'his') : 'your'} first Sylheti words. Say “Kita khobor?” to someone today and watch their face!</p></div>
+    <div class="ctabar"><button class="btn yellow" data-act="obpay">Start first lesson</button><button class="btn ghost" data-act="obdone">Look around first</button></div>`
+  : `<p class="label" style="text-align:center">YOUR FIRST WORD</p>
+    <div class="col center" style="gap:10px">${bagha('talk', 'Bagha talking', 150)}
+      <p class="rom" style="font-size:40px">${esc(romOf('k1'))}</p><p style="font-weight:800;font-size:18px">${esc(enOf('k1'))}</p>
+      <p class="mute">The friendly Sylheti hello. Listen, then say it out loud.</p></div>
+    ${hasAudio('k1') ? hearBtn('k1', 'Hear Bagha say it', false, 'ghost') : ''}
+    <div class="ctabar"><button class="btn yellow" data-act="obsaid">I said it!</button></div>`}`;
 
 const lessonNo = (P) => { const Q = P || S; return Math.max(0, (Q.lessons[Q.track] || 0) - (cur(Q).doneToday ? 1 : 0)); }; // bonus round replays today's
 const nextLesson = (P) => { const Q = P || S, ls = LESSONS[Q.track]; return ls[lessonNo(Q) % ls.length]; };
@@ -1009,7 +1075,7 @@ V.paywall = () => {
     <p class="mute">Sylheti for the whole family, voiced by real Sylheti speakers.</p>
   </div>
   <div class="card col" style="gap:10px">
-    ${['Every lesson, with new ones added every month', 'Every learner in the family, one price', 'Bagha’s moods, streaks and daily scores', 'Real family voices, not robots'].map(t => `<div class="row" style="gap:10px"><span class="tick">✓</span><span style="font-weight:800">${t}</span></div>`).join('')}
+    ${['Every lesson, with new ones added every month', 'Every learner in the family, one price', 'Bagha’s moods, streaks and daily scores', 'Real family voices, not robots'].map(t => `<div class="row" style="gap:10px"><span class="obtick">✓</span><span style="font-weight:800">${t}</span></div>`).join('')}
   </div>
   ${plan('year', 'Yearly', '£39.99', '7 days free, then £3.33 a month', 'BEST VALUE')}
   ${plan('month', 'Monthly', '£5.99', 'Billed every month, no free trial', '')}
@@ -1252,7 +1318,7 @@ function render() {
   const key = view + (L ? ':' + L.i : '');
   const arrived = key !== lastKey;
   if (arrived) { seed++; lastKey = key; }
-  if (!S && !['meet', 'who', 'age', 'name'].includes(view)) view = 'meet';
+  if (!S && !['meet', ...OBSTEPS].includes(view)) view = 'meet';
   const fn = V[view] || V.home;
   app.innerHTML = fn();
   app.classList.toggle('has-cta', !!app.querySelector('.cta'));
@@ -1311,13 +1377,27 @@ document.addEventListener('click', e => {
   else if (a === 'askgo') { const i = document.getElementById('askq'); askBagha(i && i.value); }
   else if (a === 'askex') { askBagha(v); }
   else if (a === 'askpick') { const x = ASK.res && ASK.res.maybe && ASK.res.maybe[Number(v)]; if (x) { ASK.res = {text: ASK.res.text, kind: ASK.res.kind, x}; render(); } }
-  else if (a === 'ob') { OB = {track:null, age:'', name:''}; view = v; render(); window.scrollTo(0, 0); }
-  else if (a === 'obtrack') { OB.track = v; OB.age = ''; view = 'age'; render(); }
-  else if (a === 'obage') { OB.age = v; render(); setTimeout(() => { view = 'name'; render(); const i = document.getElementById('nm'); if (i) i.focus(); }, 250); }
+  else if (a === 'ob') { OB = {track:null, gender:'', age:'', name:'', why:[], level:'', goal:'', remind:'', pid:null, said:false}; view = v; render(); window.scrollTo(0, 0); }
+  else if (a === 'obwho') { const t = (v === 'boy' || v === 'girl') ? 'kids' : 'adults'; if (OB.track !== t) { OB.age = ''; OB.why = []; OB.level = ''; OB.remind = ''; } OB.track = t; OB.gender = v; render(); setTimeout(() => { view = 'name'; render(); const i = document.getElementById('nm'); if (i) i.focus(); }, 200); }
+  else if (a === 'obage') { OB.age = v; render(); setTimeout(() => { view = 'why'; render(); window.scrollTo(0, 0); }, 250); }
+  else if (a === 'obwhy') { OB.why = OB.why.includes(v) ? OB.why.filter(x => x !== v) : OB.why.concat(v); render(); }
+  else if (a === 'obwhygo') { view = 'level'; render(); window.scrollTo(0, 0); }
+  else if (a === 'oblevel') { OB.level = v; render(); setTimeout(() => { view = 'goal'; render(); window.scrollTo(0, 0); }, 250); }
+  else if (a === 'obgoal') { OB.goal = v; render(); }
+  else if (a === 'obremind') { OB.remind = v; render(); }
+  else if (a === 'obgoalgo') {
+    const info = {name: OB.name.trim(), age: OB.age, track: OB.track, gender: OB.gender, why: OB.why.slice(), level: OB.level, goal: OB.goal, remind: OB.remind};
+    let p = OB.pid && ALL.profiles.find(x => x.id === OB.pid);
+    if (p) Object.assign(p, info); else { p = Object.assign(fresh(), info, {startDay: today()}); ALL.profiles.push(p); OB.pid = p.id; }
+    S = p; save(); view = 'plan'; render(); window.scrollTo(0, 0);
+  }
+  else if (a === 'obfirst') { view = 'first'; render(); window.scrollTo(0, 0); }
+  else if (a === 'obsaid') { OB.said = true; render(); window.scrollTo(0, 0); }
+  else if (a === 'obdone') { OB = null; view = 'home'; render(); window.scrollTo(0, 0); }
   else if (a === 'replay') { startLesson(Number(v)); }
   else if (a === 'waitmsg') { toast('Your next lesson unlocks tomorrow. Bagha says: see you then!'); }
   else if (a === 'lockmsg') { toast('Finish the lessons before this one to unlock it'); }
-  else if (a === 'obpay') { if (ALL.premium) { view = 'intro'; render(); } else openPaywall('intro'); }
+  else if (a === 'obpay') { OB = null; if (ALL.premium) { view = 'intro'; render(); } else openPaywall('intro'); }
   else if (a === 'finish') { if (!ALL.premium && !ALL.pwSeen) { ALL.pwSeen = true; save(); openPaywall('home'); } else { view = 'home'; render(); window.scrollTo(0, 0); } }
   else if (a === 'plan') { PW.plan = v; render(); }
   else if (a === 'trial') { PW.gate = {a: 3 + Math.floor(Math.random() * 6), b: 4 + Math.floor(Math.random() * 5)}; render(); setTimeout(() => { const i = document.getElementById('gateans'); if (i) i.focus(); }, 50); }
@@ -1341,12 +1421,8 @@ document.addEventListener('click', e => {
     if (a === 'sendfb') window.open('https://wa.me/?text=' + encodeURIComponent(msg), '_blank', 'noopener');
     else { try { navigator.clipboard.writeText(msg).then(() => toast('Copied. Paste it in a message.'), () => toast('Couldn’t copy on this phone')); } catch (e) { toast('Couldn’t copy on this phone'); } }
   }
-  else if (a === 'obback') { view = view === 'name' ? 'age' : view === 'age' ? 'who' : (S ? 'learners' : 'meet'); render(); }
-  else if (a === 'obname') {
-    const nm = (OB.name || '').trim(); if (!nm) return;
-    const p = Object.assign(fresh(), {name: nm, age: OB.age, track: OB.track, startDay: today()});
-    ALL.profiles.push(p); S = p; save(); OB = null; view = 'hello'; render(); window.scrollTo(0, 0);
-  }
+  else if (a === 'obback') { const i = OBSTEPS.indexOf(view); if (view === 'first' && OB.said) { OB.said = false; render(); return; } view = i > 0 ? OBSTEPS[i - 1] : (ALL.profiles.length ? 'learners' : 'meet'); render(); window.scrollTo(0, 0); }
+  else if (a === 'obname') { const nm = (OB.name || '').trim(); if (!nm) return; OB.name = nm; view = 'age'; render(); window.scrollTo(0, 0); }
   else if (a === 'switch') { S = ALL.profiles.find(p => p.id === v) || S; save(); view = 'home'; render(); window.scrollTo(0, 0); toast('Now learning: ' + S.name); }
   else if (a === 'notif') { view = cur().doneToday ? 'home' : 'intro'; render(); window.scrollTo(0, 0); }
   else if (a === 'start') startLesson();
