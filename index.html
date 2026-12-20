@@ -101,6 +101,85 @@ input[type=text]{width:100%;font-size:16px;font-weight:800;border:2px solid var(
 .who{display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:#fff;border:3px solid var(--line);border-radius:24px;padding:14px;color:var(--ink)}
 .who .lpet{width:96px;height:96px;background:var(--mint)}.who .lpet img{width:84px}
 .who h3{font-size:24px}
+/* ---------- onboarding look ---------- */
+body[data-view=meet],body[data-view=firstsaid]{background:linear-gradient(180deg,#0A5F43 0%,#0E8A60 48%,#F7D36B 100%) fixed}
+body[data-view=handover]{background:linear-gradient(180deg,#E2632A 0%,#F7A14A 45%,#FFE3A1 100%) fixed}
+body[data-view=kidhello],body[data-view=handback]{background:linear-gradient(180deg,#0A5F43 0%,#0E8A60 48%,#F7D36B 100%) fixed}
+body[data-view=care]{background:linear-gradient(180deg,#22394A 0%,#3F5F75 50%,#C9D9E4 100%) fixed}
+body[data-view=who],body[data-view=name],body[data-view=age],body[data-view=why],body[data-view=level],body[data-view=goal]{background:radial-gradient(120% 60% at 100% 0%,#FFE9A8 0%,rgba(255,233,168,0) 55%),radial-gradient(90% 50% at 0% 0%,#BFE8D2 0%,rgba(191,232,210,0) 60%),var(--bg) fixed}
+body[data-view=plan],body[data-view=first]{background:radial-gradient(130% 70% at 50% 0%,#FFE08A 0%,rgba(255,224,138,0) 60%),radial-gradient(80% 40% at 0% 100%,#BFE8D2 0%,rgba(191,232,210,0) 70%),var(--bg) fixed}
+body[data-view=handover] .ctabar,body[data-view=kidhello] .ctabar,body[data-view=handback] .ctabar,body[data-view=meet] .ctabar,body[data-view=care] .ctabar,body[data-view=firstsaid] .ctabar{background:transparent;box-shadow:none}
+body[data-view=meet] .ctabar .btn,body[data-view=care] .ctabar .btn,body[data-view=who] .ctabar .btn,body[data-view=name] .ctabar .btn,body[data-view=age] .ctabar .btn,body[data-view=why] .ctabar .btn,body[data-view=level] .ctabar .btn,body[data-view=goal] .ctabar .btn,body[data-view=plan] .ctabar .btn,body[data-view=first] .ctabar .btn,body[data-view=firstsaid] .ctabar .btn,body[data-view=handover] .ctabar .btn,body[data-view=kidhello] .ctabar .btn,body[data-view=handback] .ctabar .btn{min-height:60px;font-family:'Baloo 2',sans-serif;font-size:21px;letter-spacing:.2px;position:relative;transition:transform .08s,box-shadow .08s}
+body[data-view=meet] .ctabar .btn.yellow,body[data-view=care] .ctabar .btn.yellow,body[data-view=who] .ctabar .btn.yellow,body[data-view=name] .ctabar .btn.yellow,body[data-view=age] .ctabar .btn.yellow,body[data-view=why] .ctabar .btn.yellow,body[data-view=level] .ctabar .btn.yellow,body[data-view=goal] .ctabar .btn.yellow,body[data-view=plan] .ctabar .btn.yellow,body[data-view=first] .ctabar .btn.yellow,body[data-view=firstsaid] .ctabar .btn.yellow,body[data-view=handover] .ctabar .btn.yellow,body[data-view=kidhello] .ctabar .btn.yellow,body[data-view=handback] .ctabar .btn.yellow{background:linear-gradient(180deg,#FFD84D,#FFB300);color:#3A2600;box-shadow:0 5px 0 #C98A00,0 10px 22px rgba(201,138,0,.28);padding-right:64px;padding-left:64px}
+body[data-view=meet] .ctabar .btn.yellow::after,body[data-view=care] .ctabar .btn.yellow::after,body[data-view=who] .ctabar .btn.yellow::after,body[data-view=name] .ctabar .btn.yellow::after,body[data-view=age] .ctabar .btn.yellow::after,body[data-view=why] .ctabar .btn.yellow::after,body[data-view=level] .ctabar .btn.yellow::after,body[data-view=goal] .ctabar .btn.yellow::after,body[data-view=plan] .ctabar .btn.yellow::after,body[data-view=first] .ctabar .btn.yellow::after,body[data-view=firstsaid] .ctabar .btn.yellow::after,body[data-view=handover] .ctabar .btn.yellow::after,body[data-view=kidhello] .ctabar .btn.yellow::after,body[data-view=handback] .ctabar .btn.yellow::after{content:'';position:absolute;right:8px;top:50%;width:44px;height:44px;margin-top:-22px;border-radius:50%;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 12h13M13 6l6 6-6 6' fill='none' stroke='%23C98A00' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/22px no-repeat;box-shadow:0 2px 0 rgba(0,0,0,.08)}
+body[data-view=meet] .ctabar .btn.yellow:active,body[data-view=care] .ctabar .btn.yellow:active,body[data-view=who] .ctabar .btn.yellow:active,body[data-view=name] .ctabar .btn.yellow:active,body[data-view=age] .ctabar .btn.yellow:active,body[data-view=why] .ctabar .btn.yellow:active,body[data-view=level] .ctabar .btn.yellow:active,body[data-view=goal] .ctabar .btn.yellow:active,body[data-view=plan] .ctabar .btn.yellow:active,body[data-view=first] .ctabar .btn.yellow:active,body[data-view=firstsaid] .ctabar .btn.yellow:active,body[data-view=handover] .ctabar .btn.yellow:active,body[data-view=kidhello] .ctabar .btn.yellow:active,body[data-view=handback] .ctabar .btn.yellow:active{transform:translateY(4px);box-shadow:0 1px 0 #C98A00,0 4px 10px rgba(201,138,0,.2)}
+body[data-view=meet] .ctabar .btn.yellow[disabled],body[data-view=care] .ctabar .btn.yellow[disabled],body[data-view=who] .ctabar .btn.yellow[disabled],body[data-view=name] .ctabar .btn.yellow[disabled],body[data-view=age] .ctabar .btn.yellow[disabled],body[data-view=why] .ctabar .btn.yellow[disabled],body[data-view=level] .ctabar .btn.yellow[disabled],body[data-view=goal] .ctabar .btn.yellow[disabled],body[data-view=plan] .ctabar .btn.yellow[disabled],body[data-view=first] .ctabar .btn.yellow[disabled],body[data-view=firstsaid] .ctabar .btn.yellow[disabled]{opacity:1;background:#E4E9E5;color:#8A9A92;box-shadow:0 5px 0 #C9D2CC}
+body[data-view=meet] .ctabar .btn.yellow[disabled]::after,body[data-view=care] .ctabar .btn.yellow[disabled]::after,body[data-view=who] .ctabar .btn.yellow[disabled]::after,body[data-view=name] .ctabar .btn.yellow[disabled]::after,body[data-view=age] .ctabar .btn.yellow[disabled]::after,body[data-view=why] .ctabar .btn.yellow[disabled]::after,body[data-view=level] .ctabar .btn.yellow[disabled]::after,body[data-view=goal] .ctabar .btn.yellow[disabled]::after,body[data-view=plan] .ctabar .btn.yellow[disabled]::after,body[data-view=first] .ctabar .btn.yellow[disabled]::after,body[data-view=firstsaid] .ctabar .btn.yellow[disabled]::after{background-color:#F3F6F4;filter:grayscale(1);opacity:.6}
+body[data-view=handover] .ctabar .btn.yellow,body[data-view=kidhello] .ctabar .btn.yellow,body[data-view=handback] .ctabar .btn.yellow,body[data-view=meet] .ctabar .btn.yellow,body[data-view=care] .ctabar .btn.yellow,body[data-view=firstsaid] .ctabar .btn.yellow{box-shadow:0 5px 0 #C98A00,0 0 0 4px rgba(255,255,255,.55),0 14px 30px rgba(0,0,0,.25)}
+body[data-view=meet] .ctabar .btn.ghost,body[data-view=care] .ctabar .btn.ghost,body[data-view=who] .ctabar .btn.ghost,body[data-view=name] .ctabar .btn.ghost,body[data-view=age] .ctabar .btn.ghost,body[data-view=why] .ctabar .btn.ghost,body[data-view=level] .ctabar .btn.ghost,body[data-view=goal] .ctabar .btn.ghost,body[data-view=plan] .ctabar .btn.ghost,body[data-view=first] .ctabar .btn.ghost,body[data-view=firstsaid] .ctabar .btn.ghost,body[data-view=handover] .ctabar .btn.ghost,body[data-view=kidhello] .ctabar .btn.ghost,body[data-view=handback] .ctabar .btn.ghost{background:rgba(255,255,255,.92);border:3px solid #fff;color:var(--green-d);box-shadow:0 4px 0 rgba(0,0,0,.12)}
+body[data-view=who] .ctabar,body[data-view=name] .ctabar,body[data-view=age] .ctabar,body[data-view=why] .ctabar,body[data-view=level] .ctabar,body[data-view=goal] .ctabar,body[data-view=plan] .ctabar,body[data-view=first] .ctabar{background:transparent;box-shadow:none}
+body[data-view=who]::after,body[data-view=name]::after,body[data-view=age]::after,body[data-view=why]::after,body[data-view=level]::after,body[data-view=goal]::after,body[data-view=plan]::after,body[data-view=first]::after{content:'';position:fixed;left:0;right:0;bottom:0;height:calc(120px + env(safe-area-inset-bottom));background:linear-gradient(rgba(243,247,241,0),rgba(243,247,241,.92) 55%);pointer-events:none;z-index:4}
+.hero{position:relative;margin:-18px -18px 0;height:min(60vh,500px);overflow:hidden;-webkit-mask-image:linear-gradient(#000 60%,transparent);mask-image:linear-gradient(#000 60%,transparent)}
+.hero video{width:100%;height:100%;object-fit:cover;display:block}
+.herotxt{text-align:center;margin-top:-56px;position:relative;display:flex;flex-direction:column;gap:10px;color:#fff;padding:0 6px}
+.herotxt h1{color:#fff;font-size:46px;line-height:1.02;text-shadow:0 3px 14px rgba(0,0,0,.25)}
+.herotxt h1 em{font-style:normal;color:var(--yellow)}
+body[data-view=care] .herotxt h1 em{color:#A9DBFF}
+body[data-view=handover] .herotxt h1 em{color:#0A5F43;text-shadow:0 0 14px rgba(255,246,214,.9),0 0 3px rgba(255,246,214,.9)}
+.herotxt p{font-size:19px;font-weight:800;color:#fff;opacity:.95;text-shadow:0 1px 8px rgba(0,0,0,.2)}
+.say{position:absolute;top:22px;left:18px;background:#fff;color:var(--green-d);font-family:'Baloo 2',sans-serif;font-weight:800;font-size:20px;padding:8px 16px;border-radius:20px 20px 20px 6px;box-shadow:0 6px 18px rgba(0,0,0,.18);animation:bob 2.4s ease-in-out infinite}
+.spark{position:absolute;width:18px;height:18px;background:var(--yellow);clip-path:polygon(50% 0,61% 38%,100% 50%,61% 62%,50% 100%,39% 62%,0 50%,39% 38%);animation:twinkle 2.6s ease-in-out infinite;opacity:.9}
+.leaf{position:absolute;width:22px;height:12px;background:#7ED957;border-radius:0 100% 0 100%;animation:drift 7s linear infinite;opacity:.85}
+.rain{position:absolute;inset:0;background:repeating-linear-gradient(105deg,rgba(255,255,255,0) 0 18px,rgba(200,230,255,.35) 18px 19px,rgba(255,255,255,0) 19px 42px);background-size:100% 220px;animation:rain .7s linear infinite;pointer-events:none}
+@keyframes bob{50%{transform:translateY(-6px)}}
+@keyframes twinkle{50%{transform:scale(.55) rotate(25deg);opacity:.45}}
+@keyframes drift{0%{transform:translate(0,-30px) rotate(0)}100%{transform:translate(40px,520px) rotate(320deg)}}
+@keyframes rain{to{background-position:0 220px}}
+.ob4b{box-shadow:0 4px 0 rgba(27,43,36,.06)}
+.ob4b:nth-child(1){background:#E3F2FF}.ob4b:nth-child(2){background:#FFE6EE}.ob4b:nth-child(3){background:#FFF2C7}.ob4b:nth-child(4){background:#ECE5FF}
+.ob4b.on{border-color:var(--green);transform:scale(1.03);box-shadow:0 8px 20px rgba(11,122,85,.2)}
+.obopt{box-shadow:0 3px 0 rgba(27,43,36,.05)}
+body .obopt.on{background:#FFF6D8;border-color:#F2B705}
+body .obopt.on .obtick{background:#F2B705;border-color:#F2B705}
+body .age.on{background:#FFF6D8;border-color:#F2B705;color:var(--ink)}
+.obtop .steps i{height:10px}.obtop .steps i.on{background:linear-gradient(90deg,var(--green),#20B07A)}
+.card.tight{padding:10px 14px}
+.obtick.sm{width:22px;height:22px;border-radius:7px;font-size:13px}
+body[data-view=plan] #app{gap:9px}
+.lgs{display:flex;align-items:center;gap:10px;border-radius:14px;padding:5px 8px;border:2px solid transparent}
+.lgs.me{border-color:var(--green);background:#F2FAF5}
+.lgn{width:16px;text-align:center;font-family:'Baloo 2',sans-serif;font-weight:800;font-size:17px}
+.lgav{flex:none;width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;overflow:hidden}.lgav img{width:36px}
+.lgs b{display:block;font-weight:900;font-size:15px;line-height:1.15}.lgs small{display:block;color:var(--mute);font-size:12px;font-weight:700;line-height:1.2}
+.lgxp{font-family:'Baloo 2',sans-serif;font-weight:800;font-size:16px}
+@media (max-height:780px){body[data-view=plan] #app{zoom:.9}}
+@media (max-height:700px){body[data-view=plan] #app{zoom:.82}.hero{height:50vh}.herotxt h1{font-size:40px}}
+.pwt #app{gap:9px}
+.pwt #app>.row.between:first-child{position:absolute;top:14px;right:14px;z-index:3}.pwt #app>.row.between:first-child .x{background:rgba(255,255,255,.85);border-radius:50%}
+.pwt #app>*{flex-shrink:0}.pwt #app{gap:6px}.pwt .pdot{width:40px;height:40px}.pwt .pdot img{width:30px}.pwt .pst{font-size:11.5px;gap:4px}.pwhead h1{font-size:26px!important}.pwt #app>.pwhero{flex-shrink:1}
+.pwt .famrow{flex-direction:row;justify-content:center;gap:10px;text-align:left}.pwt .famav span{width:32px;height:32px;font-size:15px;margin-left:-8px}
+@media (max-height:720px){.pwt .pst>span:last-child{display:none}.pwt .famrow p{font-size:13px}.pwhead h1{font-size:23px!important}.pwhero{margin-bottom:-24px}}
+.plans2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:4px 0 16px}
+.plans2 .plan{flex-direction:column-reverse;align-items:flex-start;gap:2px;padding:12px 12px 10px}.plans2 .plan .big{font-size:24px!important}
+.plans2 .plan .col span:first-child{font-size:16px!important}.plans2 .plan .col span:last-child{font-size:12.5px!important;line-height:1.25}
+.plans2 .badge{right:8px}
+.pwt .pstrip{padding-bottom:2px}.pwt .pst{flex-basis:80px}
+.pwt #app{height:100vh;height:100dvh;min-height:0;box-sizing:border-box}
+.pwhero{flex:1 1 0;min-height:110px;max-height:400px;margin:-18px -18px -34px;overflow:hidden;-webkit-mask-image:linear-gradient(#000 70%,transparent);mask-image:linear-gradient(#000 70%,transparent)}
+.pwhero video{width:100%;height:100%;object-fit:cover;object-position:50% 0%;display:block}
+.pwhead{text-align:center;position:relative}.pwhead h1{font-size:28px;line-height:1.1;margin-top:2px}
+.famrow{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center}.famrow p{font-size:14px;margin:0}
+.famav{display:flex}.famav span{width:38px;height:38px;border-radius:50%;border:3px solid #fff;margin-left:-9px;display:grid;place-items:center;font-weight:900;font-size:18px;color:#4A5D54;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,.12)}.famav span:first-child{margin-left:0}.famav img{width:100%;height:100%;object-fit:cover}
+.pwt .plan{padding:10px 14px}.pwt .ctabar{gap:8px}.pwt .ctabar p{margin:0}.pwt .ctabar .row{margin-top:-4px}
+.pstrip{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 6px;scroll-snap-type:x mandatory}
+.pst{flex:0 0 92px;scroll-snap-align:start;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;font-weight:800;font-size:12px;line-height:1.2;color:var(--mute)}
+.pdot{width:52px;height:52px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:20px;background:#E9EEEA;border:3px solid #fff;box-shadow:0 3px 0 rgba(0,0,0,.06)}
+.pst.pdone .pdot{background:var(--green);color:#fff}.pst.pnext .pdot{background:var(--yellow);box-shadow:0 0 0 5px rgba(255,200,69,.35)}.pst.pnext .pdot img{width:40px}.pst.pnext{color:var(--ink)}
+.pst.plock .pdot{font-size:18px;opacity:.75}
+.obopt.sm{min-height:46px;padding:9px 12px;font-size:15px;line-height:1.25;gap:10px}
+.obopt.sm .obtick{width:24px;height:24px}
+.minib{background:#fff;border-radius:999px;padding:2px 10px;font-weight:900;font-size:13px;color:var(--green-d);box-shadow:0 2px 6px rgba(0,0,0,.08)}
+.remc{flex:none;width:44px;height:44px;border-radius:50%;background:#FFF1C9;display:flex;align-items:center;justify-content:center}
 .ob4{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .ob4b{display:flex;flex-direction:column;align-items:center;gap:6px;background:#fff;border:3px solid var(--line);border-radius:20px;padding:14px 8px;font-family:'Baloo 2',sans-serif;font-weight:800;font-size:21px;color:var(--ink)}
 .ob4b .lpet{width:72px;height:72px}.ob4b .lpet img{width:64px}
@@ -118,6 +197,7 @@ input.name{font-family:'Baloo 2',sans-serif;font-size:28px;text-align:center;pad
 input.name:focus{border-color:var(--green);outline:none}
 .lock{position:fixed;inset:0;z-index:4;background:linear-gradient(160deg,#173B2E 0%,#0B7A55 55%,#F28C28 130%);color:#fff;display:flex;flex-direction:column;align-items:center;padding:56px 16px 28px;overflow:auto}
 .lock .clock{font-family:'Baloo 2',sans-serif;font-weight:700;font-size:84px;line-height:1;letter-spacing:-1px}
+.notif.sm{margin-top:0;padding:11px 12px;border-radius:18px;box-shadow:0 6px 18px rgba(0,0,0,.14);animation:drop .6s ease-out .3s both}
 .notif{width:100%;max-width:420px;margin-top:34px;display:flex;gap:12px;align-items:flex-start;text-align:left;background:rgba(255,255,255,.92);color:var(--ink);border:0;border-radius:22px;padding:14px;box-shadow:0 10px 30px rgba(0,0,0,.25);animation:drop .5s ease-out}
 @keyframes drop{from{transform:translateY(-24px);opacity:0}to{transform:none;opacity:1}}
 .appicon{width:44px;height:44px;border-radius:12px;background:#FFC845;display:flex;align-items:center;justify-content:center;flex:none}
@@ -669,23 +749,24 @@ function weekRow(c) {
 }
 
 const V = {};
+const SPARKS = [[8, 30, 0], [82, 18, .6], [70, 62, 1.2], [14, 70, 1.8], [90, 44, .9], [40, 10, 1.5]];
+const LEAVES = [[10, 0], [35, 2.2], [62, 4.1], [85, 1.1]];
 V.meet = () => `
-  <div class="col center" style="padding-top:12px;gap:14px">
-    ${bagha('cheer', 'Bagha the tiger cub jumping for joy', 260)}
-    <h1 style="font-size:44px">Meet Bagha</h1>
-    <p style="font-size:19px;font-weight:700">A little tiger cub who loves Sylheti. Learn with him every day and he’s over the moon!</p>
-  </div>
-  <div class="ctabar"><button class="btn yellow" data-act="go" data-v="care">Next</button></div>`;
+  <div class="hero"><video src="vid/celebrate.mp4" poster="vid/celebrate.jpg" autoplay muted loop playsinline aria-label="Bagha the tiger cub jumping for joy"></video>
+    ${SPARKS.map(([x, y, d]) => `<i class="spark" style="left:${x}%;top:${y}%;animation-delay:${d}s"></i>`).join('')}
+    ${LEAVES.map(([x, d]) => `<i class="leaf" style="left:${x}%;top:0;animation-delay:${d}s"></i>`).join('')}
+    <span class="say">Kita khobor!</span></div>
+  <div class="herotxt"><h1>Meet <em>Bagha</em></h1>
+    <p>A little tiger cub who loves Sylheti. Learn with him every day and he’s over the moon!</p></div>
+  <div class="ctabar"><button class="btn yellow" data-act="go" data-v="care">Let’s go</button></div>`;
 
 V.care = () => `
-  <div class="col center" style="padding-top:12px;gap:14px">
-    ${bagha('tears', 'Bagha crying', 260)}
-    <h1 style="font-size:40px">But forget him… and he cries</h1>
-    <p style="font-size:19px;font-weight:700">Bagha’s your pet now. Just 3 minutes a day keeps him smiling.</p>
-  </div>
+  <div class="hero"><video src="vid/crying.mp4" poster="vid/crying.jpg" autoplay muted loop playsinline aria-label="Bagha crying"></video><div class="rain"></div></div>
+  <div class="herotxt"><h1>But forget him… <em>and he cries</em></h1>
+    <p>Bagha’s your pet now. Just 3 minutes a day keeps him smiling.</p></div>
   <div class="ctabar"><button class="btn yellow" data-act="ob" data-v="who">I’ll look after him</button></div>`;
 
-const OBSTEPS = ['who', 'name', 'age', 'why', 'level', 'goal', 'plan', 'first'];
+const OBSTEPS = ['who', 'name', 'age', 'why', 'level', 'goal', 'plan'];
 const obTop = n => `<div class="obtop"><button class="x" data-act="obback" aria-label="Back"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" stroke="#4A5D54" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></button><div class="steps">${OBSTEPS.map((x, i) => `<i class="${i < n ? 'on' : ''}"></i>`).join('')}</div><span style="width:44px"></span></div>`;
 const isKid = () => OB && OB.track === 'kids';
 const obName = () => esc((OB && OB.name || '').trim() || (isKid() ? 'your child' : 'you'));
@@ -716,7 +797,7 @@ V.age = () => `${obTop(3)}
   <div class="ages">${AGES[OB.track].map(a => `<button class="age ${OB.age === a ? 'on' : ''}" data-act="obage" data-v="${a}">${a}</button>`).join('')}</div>`;
 
 const WHY = {
-  adults: [['inlaws', 'To talk to my in-laws', 'chat with your in-laws without the awkward silences'],
+ adults: [['inlaws', 'To talk to my in-laws', 'chat with your in-laws without the awkward silences'],
            ['kids', 'So my children grow up speaking it', 'teach your children their first Sylheti words'],
            ['elders', 'To speak with Nani, Dada and the elders', 'call Nani and Dada and actually follow the chat'],
            ['roots', 'To reconnect with my roots', 'feel at home in your family’s language'],
@@ -728,10 +809,10 @@ const WHY = {
            ['fun', 'Because it’s fun!', 'play word games with Bagha every day']]
 };
 V.why = () => `${obTop(4)}
-  <h1 style="font-size:30px;margin-top:6px">${isKid() ? `Why is ${obName()} learning Sylheti?` : 'Why are you learning Sylheti?'}</h1>
-  <p class="mute">Pick as many as you like.</p>
-  <div class="col" style="gap:10px">${WHY[OB.track].map(([v, t]) => `<button class="obopt ${OB.why.includes(v) ? 'on' : ''}" data-act="obwhy" data-v="${v}"><span class="obtick">${OB.why.includes(v) ? '✓' : ''}</span>${t}</button>`).join('')}</div>
-  ${OB.why.length ? `<div class="row" style="gap:10px;align-items:center">${bagha('cheer', 'Bagha excited', 64)}<p class="bubble" style="font-size:16px">${OB.why.length > 1 ? 'Wow, that’s a lot of reasons!' : 'That’s a lovely reason!'}</p></div>` : ''}
+  <h1 style="font-size:28px;margin-top:2px;line-height:1.1">${isKid() ? `Why is ${obName()} learning Sylheti?` : 'Why are you learning Sylheti?'}</h1>
+  <p class="mute" style="margin-top:-4px">Pick as many as you like.</p>
+  <div class="col" style="gap:7px">${WHY[OB.track].map(([v, t]) => `<button class="obopt sm ${OB.why.includes(v) ? 'on' : ''}" data-act="obwhy" data-v="${v}"><span class="obtick">${OB.why.includes(v) ? '✓' : ''}</span>${t}</button>`).join('')}</div>
+  ${OB.why.length ? `<div class="row" style="gap:10px;align-items:center">${bagha('cheer', 'Bagha excited', 52)}<p class="bubble" style="font-size:15px">${OB.why.length > 1 ? 'Wow, that’s a lot of reasons!' : 'That’s a lovely reason!'}</p></div>` : ''}
   <div class="ctabar"><button class="btn yellow" data-act="obwhygo" ${OB.why.length ? '' : 'disabled'}>Continue</button></div>`;
 
 const LEVELS = {adults: [['none', 'None yet'], ['few', 'A few words'], ['understand', 'I understand, but can’t really speak'], ['some', 'I can speak a little']],
@@ -750,26 +831,56 @@ V.goal = () => `${obTop(6)}
   <div class="ages">${REMIND[OB.track].map(r => `<button class="age sm ${OB.remind === r ? 'on' : ''}" data-act="obremind" data-v="${r}">${r}</button>`).join('')}</div>
   <div class="ctabar"><button class="btn yellow" data-act="obgoalgo" ${OB.goal && OB.remind ? '' : 'disabled'}>Continue</button></div>`;
 
+// Children's path: hand the phone to the child for the taster, then back to a grown-up for the paywall.
+const himher = () => OB && OB.gender === 'girl' ? 'her' : 'him';
+const kidName = () => esc((OB && OB.name) || (S && S.name) || '');
+V.handover = () => `
+  <div class="hero"><video src="vid/happy.mp4" poster="vid/happy.jpg" autoplay muted loop playsinline aria-label="Bagha sitting and waiting"></video></div>
+  <div class="herotxt"><h1>Give the phone to <em>${kidName()}</em>!</h1>
+    <p>Bagha wants to meet ${himher()}. Stay close and help with the questions if needed.</p></div>
+  <div class="ctabar"><button class="btn yellow" data-act="kidhere">${kidName()}’s here!</button><button class="btn ghost" data-act="kidaway">${kidName()}’s not with me, I’ll try it</button></div>`;
+V.kidhello = () => `
+  <div class="hero"><video src="vid/talking.mp4" poster="vid/talking.jpg" autoplay muted loop playsinline aria-label="Bagha waving hello"></video>
+    ${SPARKS.slice(0, 4).map(([x, y, d]) => `<i class="spark" style="left:${x}%;top:${y}%;animation-delay:${d}s"></i>`).join('')}<span class="say">Kita khobor, ${kidName()}!</span></div>
+  <div class="herotxt"><h1>Hi <em>${kidName()}</em>, I’m Bagha!</h1>
+    <p>Let’s learn some Sylheti together.</p></div>
+  <div class="ctabar"><button class="btn yellow" data-act="kidgo">Let’s go!</button></div>`;
+V.handback = () => `
+  <div class="hero"><video src="vid/cheer.mp4" poster="vid/cheer.jpg" autoplay muted loop playsinline aria-label="Bagha jumping for joy"></video>
+    ${SPARKS.map(([x, y, d]) => `<i class="spark" style="left:${x}%;top:${y}%;animation-delay:${d}s"></i>`).join('')}</div>
+  <div class="herotxt"><h1>Amazing, <em>${kidName()}</em>!</h1>
+    <p>You just spoke Sylheti with Bagha. Now give the phone back to a grown-up.</p></div>
+  <div class="ctabar"><button class="btn yellow" data-act="grownup">I’m the grown-up</button></div>`;
+
+const PCOL = {man:'#DCEEFF', woman:'#FFE1EA', boy:'#FFEFB8', girl:'#E8DEFF'};
 V.plan = () => {
-  const outs = WHY[OB.track].filter(([v]) => OB.why.includes(v)).slice(0, 3).map(w => w[2]);
-  const start = {none: 'Starting from zero is perfect. Bagha begins with “hello”.', few: 'You already know a few words, so you’ll fly through the first lessons.',
-    understand: 'Understanding is the hard part. Bagha will get the words out of your head and into your mouth.', some: 'You’ve got a head start. Bagha will fill in the gaps.'}[OB.level] || '';
+  const outs = WHY[OB.track].filter(([v]) => OB.why.includes(v)).slice(0, 2).map(w => w[2])
+    .concat(['know over 50 everyday phrases', isKid() ? 'make Nani smile every time they speak' : 'greet the family like a natural', 'keep Bagha happy with a daily streak']).slice(0, 4);
+  const me = obName() + (isKid() ? '' : ' (you)');
+  const league = [['Cousin Aisha', 'girl', 290, 'cheer', '12-day streak'],
+    ['Little Yusuf', 'boy', 40, 'tears', 'Missed 2 days · Bagha’s crying'], [me, OB.gender || 'man', 0, 'waiting', 'Starting today', 1]];
   return `${obTop(7)}
-  <div class="col center" style="gap:8px">${bagha('cheer', 'Bagha jumping for joy', 150)}<p class="label">BAGHA’S PLAN FOR ${obName().toUpperCase()}</p></div>
-  <h1 style="font-size:28px;text-align:center">In 4 weeks, ${isKid() ? obName() + ' will' : 'you’ll'}…</h1>
-  <div class="card col" style="gap:10px">${outs.map(o => `<p class="row" style="gap:10px;font-weight:800"><span class="obtick on">✓</span>${o}</p>`).join('')}
-    <p class="row" style="gap:10px;font-weight:800"><span class="obtick on">✓</span>know over 50 everyday phrases</p></div>
-  <p class="mute" style="text-align:center">${start}</p>
-  <div class="card row" style="gap:12px">${bagha('tears', 'Bagha crying', 60)}<div><p style="font-weight:900">${OB.goal} minutes a day · ${esc(OB.remind)}</p><p class="mute" style="font-size:14px">Miss a day and Bagha cries. The reminder keeps him smiling.</p></div></div>
-  <div class="ctabar"><button class="btn yellow" data-act="obfirst">Learn ${isKid() ? 'the' : 'your'} first word</button></div>`;
+  <div class="row" style="gap:12px;align-items:center">${bagha('cheer', 'Bagha jumping for joy', 68)}
+    <div><p class="label">BAGHA’S PLAN FOR ${obName().toUpperCase()}</p><h1 style="font-size:26px;line-height:1.1">In 4 weeks, ${isKid() ? obName() + ' will' : 'you’ll'}…</h1></div></div>
+  <div class="card col tight" style="gap:7px">${outs.map(o => `<p class="row" style="gap:9px;font-weight:800;font-size:14px;line-height:1.25"><span class="obtick on sm">✓</span>${o}</p>`).join('')}</div>
+  <div class="col" style="gap:4px"><p class="label">${isKid() ? obName().toUpperCase() + '’S REMINDER' : 'YOUR REMINDER'} · ${esc(OB.remind).toUpperCase()}</p>
+    <div class="notif sm"><span class="appicon"><img src="img/face.webp" alt=""></span>
+      <span class="col" style="gap:1px;flex:1"><span class="row between"><span class="label" style="color:#4A5D54">BAGHA</span><span class="label" style="font-weight:700">now</span></span>
+      <span style="font-weight:900;font-size:15px">${obName()}, Bagha’s waiting for you!</span><span style="font-size:14px">Your ${OB.goal}-minute lesson is ready. Don’t upset Bagha!</span></span></div></div>
+  <div class="card col tight" style="gap:6px"><div class="row between"><span class="label">YOUR FAMILY LEAGUE</span><span class="mute" style="font-size:12px">Sample names</span></div>
+    ${league.map((r, i) => `<div class="lgs ${r[5] ? 'me' : ''}"><span class="lgn">${i + 1}</span><span class="lgav" style="background:${PCOL[r[1]]}"><img src="${IMG(r[3])}" alt=""></span>
+      <span style="flex:1"><b>${r[0]}</b><small>${r[4]}</small></span><span class="lgxp">${r[2]} XP</span></div>`).join('')}</div>
+  <div class="ctabar"><button class="btn yellow" data-act="obfirst">Learn with Bagha</button></div>`;
 };
 
-V.first = () => `${obTop(8)}
-  ${OB.said ? `<div class="col center" style="gap:10px;padding-top:8px">${bagha('cheer', 'Bagha jumping for joy', 200)}
-      <h1 style="font-size:34px">Bagha is over the moon!</h1>
-      <p style="font-weight:700;font-size:17px">${isKid() ? obName() + ' just' : 'You just'} said ${isKid() ? (OB.gender === 'girl' ? 'her' : 'his') : 'your'} first Sylheti words. Say “Kita khobor?” to someone today and watch their face!</p></div>
+V.first = () => `${OB.said ? '' : obTop(8)}
+  ${OB.said ? `<div class="hero"><video src="vid/celebrate.mp4" poster="vid/celebrate.jpg" autoplay muted loop playsinline aria-label="Bagha jumping for joy"></video>
+      ${SPARKS.map(([x, y, d]) => `<i class="spark" style="left:${x}%;top:${y}%;animation-delay:${d}s"></i>`).join('')}
+      ${LEAVES.map(([x, d]) => `<i class="leaf" style="left:${x}%;top:0;animation-delay:${d}s"></i>`).join('')}</div>
+    <div class="herotxt"><h1>Bagha is <em>over the moon!</em></h1>
+      <p>${isKid() ? obName() + ' just' : 'You just'} said ${isKid() ? (OB.gender === 'girl' ? 'her' : 'his') : 'your'} first Sylheti words. Say “Kita khobor?” to someone today and watch their face!</p></div>
     <div class="ctabar"><button class="btn yellow" data-act="obpay">Start first lesson</button><button class="btn ghost" data-act="obdone">Look around first</button></div>`
-  : `<p class="label" style="text-align:center">YOUR FIRST WORD</p>
+  : `<p class="label" style="text-align:center">LEARN WITH BAGHA</p>
     <div class="col center" style="gap:10px">${bagha('talk', 'Bagha talking', 150)}
       <p class="rom" style="font-size:40px">${esc(romOf('k1'))}</p><p style="font-weight:800;font-size:18px">${esc(enOf('k1'))}</p>
       <p class="mute">The friendly Sylheti hello. Listen, then say it out loud.</p></div>
@@ -1021,7 +1132,7 @@ V.lesson = () => {
     </div>
     <button class="btn yellow cta" data-act="next" style="margin-top:auto">Start the quiz</button>`;
   const tag = st.review ? `<span class="tag" style="background:#FFF1C9;color:#6B4200;align-self:flex-start">From an earlier lesson</span>` : '';
-  const right = `<div class="card" style="background:#E6F3EC;color:#075C40;font-weight:800">${pick(['Yes! Bagha is proud of you.','Brilliant!','Bagha is doing a happy dance!','Spot on!'])}</div>`;
+  const right = `<div class="card" style="background:#E6F3EC;color:#075C40;font-weight:800">${['Yes! Bagha is proud of you.','Brilliant!','Bagha is doing a happy dance!','Spot on!'][L.i % 4]}</div>`;
   const nextBtnUnused = (on) => `<button class="btn yellow cta" data-act="next" style="margin-top:auto" ${on ? '' : 'disabled'}>${L.i === L.steps.length - 1 ? 'Finish' : 'Next'}</button>`;
   if (st.k === 'build') {
     const target = words(id), done = L.checked !== null;
@@ -1057,8 +1168,11 @@ let PW = {plan: 'year', next: 'home', close: 'home', gate: null};
 const FREE_UNITS = 1; // Unit 1 is free for everyone
 const lessonLocked = (idx) => { const ls = LESSONS[S.track], l = ls[idx % ls.length]; return !ALL.premium && l.unit >= FREE_UNITS; };
 const openPaywall = (next, close) => { PW = {plan: 'year', next: next || 'home', close: close || next || 'home', gate: null}; view = 'paywall'; render(); window.scrollTo(0, 0); };
+const PERKS = ['Every lesson, with new ones added every month', 'Up to 5 family members, one price', 'Bagha’s moods, streaks and daily scores', 'Real family voices, not robots'];
 V.paywall = () => {
   const yr = PW.plan === 'year';
+  const terms = `<p class="mute" style="font-size:12px;text-align:center">${yr ? 'Free for 7 days, then £39.99 a year.' : '£5.99 a month.'} Renews automatically until you cancel. Cancel any time in your phone’s subscription settings.</p>
+  <div class="row" style="justify-content:center;gap:16px;font-size:13px"><button class="linkbtn" data-act="restore">Restore purchases</button><button class="linkbtn" data-act="toastmsg" data-v="Terms page goes here">Terms</button><button class="linkbtn" data-act="toastmsg" data-v="Privacy policy goes here">Privacy</button></div>`;
   const plan = (id, title, price, sub, badge) => `<button class="plan ${PW.plan === id ? 'on' : ''}" data-act="plan" data-v="${id}" aria-pressed="${PW.plan === id}">
       ${badge ? `<span class="badge">${badge}</span>` : ''}
       <span class="col" style="gap:2px;flex:1;text-align:left"><span style="font-weight:900;font-size:18px">${title}</span><span class="mute" style="font-size:14px">${sub}</span></span>
@@ -1067,27 +1181,31 @@ V.paywall = () => {
       <div class="card col" style="gap:12px;max-width:360px;width:100%">
         <span class="label" style="color:var(--green)">GROWN-UPS ONLY</span>
         <h2 style="font-size:26px">What is ${PW.gate.a} × ${PW.gate.b}?</h2>
-        <p class="mute" style="font-size:14px">So children can’t start a subscription by themselves.</p>
+        <p class="mute" style="font-size:14px">${PW.gate.entry ? 'A quick check that you’re a grown-up before we talk about plans.' : 'So children can’t start a subscription by themselves.'}</p>
         <input id="gateans" class="name" inputmode="numeric" autocomplete="off" aria-label="Answer" style="font-size:24px">
         <button class="btn yellow" data-act="gateok">Continue</button>
         <button class="btn ghost" data-act="gateno">Cancel</button>
       </div></div>` : '';
   return `
   <div class="row between"><span></span><button class="x" data-act="pwclose" aria-label="Close"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19" stroke="#4A5D54" stroke-width="2.5" stroke-linecap="round"/></svg></button></div>
-  <div class="col center" style="gap:6px">
+  ${PW.taster && lastResult ? (() => {
+    const ls = LESSONS[S.track].slice(0, 6);
+    return `<div class="pwhero"><video src="vid/adventure.mp4" poster="vid/adventure.jpg" autoplay muted loop playsinline aria-label="Bagha waving in front of a sunny valley"></video></div>
+      <div class="pwhead"><p class="label" style="color:var(--green)">LESSON 1 DONE · BAGHA IS ${lastResult.after - lastResult.before}% HAPPIER</p><h1>Join Bagha on a Sylheti adventure!</h1></div>
+    <div class="pstrip">${ls.map((l, i) => `<div class="pst ${i === 0 ? 'pdone' : i === 1 ? 'pnext' : 'plock'}"><span class="pdot">${i === 0 ? '✓' : i === 1 ? `<img src="${IMG('face')}" alt="">` : '🔒'}</span><span>${esc(l.t)}</span></div>`).join('')}</div>
+    <p class="mute" style="font-size:13px;text-align:center;margin-top:-4px">${LESSONS[S.track].length} lessons on ${S.track === 'kids' ? esc(S.name) + '’s' : 'your'} path. Unlock them all.</p>`;
+  })() : `<div class="col center" style="gap:6px">
     ${bagha('cheer', 'Bagha jumping for joy', 170)}
     <h1 style="font-size:32px;line-height:1.1">Keep Bagha happy every day</h1>
     <p class="mute">Sylheti for the whole family, voiced by real Sylheti speakers.</p>
-  </div>
-  <div class="card col" style="gap:10px">
-    ${['Every lesson, with new ones added every month', 'Every learner in the family, one price', 'Bagha’s moods, streaks and daily scores', 'Real family voices, not robots'].map(t => `<div class="row" style="gap:10px"><span class="obtick">✓</span><span style="font-weight:800">${t}</span></div>`).join('')}
-  </div>
-  ${plan('year', 'Yearly', '£39.99', '7 days free, then £3.33 a month', 'BEST VALUE')}
-  ${plan('month', 'Monthly', '£5.99', 'Billed every month, no free trial', '')}
+  </div>`}
+  ${PW.taster ? `<div class="famrow"><div class="famav"><span style="background:${PCOL[S.gender] || PCOL.boy}"><img src="${IMG('face')}" alt=""></span>${['woman', 'man', 'girl', 'boy', 'woman'].map(g => `<span style="background:${PCOL[g]}">+</span>`).join('')}</div>
+    <p><b>Add up to 5 family members</b>,<br>all on one plan.</p></div>` : `<div class="card col" style="gap:10px">${PERKS.map(t => `<div class="row" style="gap:10px"><span class="obtick on sm">✓</span><span style="font-weight:800">${t}</span></div>`).join('')}</div>`}
+  ${PW.taster ? '<div class="plans2">' : ''}${plan('year', 'Yearly', '£39.99', '7 days free, then £3.33 a month', 'BEST VALUE')}
+  ${plan('month', 'Monthly', '£5.99', PW.taster ? 'No free trial' : 'Billed every month, no free trial', '')}${PW.taster ? '</div>' : ''}
   <div class="ctabar"><button class="btn yellow" data-act="trial">${yr ? 'Start 7-day free trial' : 'Subscribe for £5.99 a month'}</button>
-  <button class="btn ghost" data-act="pwclose">${PW.close === 'intro' ? 'Maybe later, try a free lesson' : 'Maybe later'}</button></div>
-  <p class="mute" style="font-size:12px;text-align:center">${yr ? 'Free for 7 days, then £39.99 a year.' : '£5.99 a month.'} Renews automatically until you cancel. Cancel any time in your phone’s subscription settings.</p>
-  <div class="row" style="justify-content:center;gap:16px;font-size:13px"><button class="linkbtn" data-act="restore">Restore purchases</button><button class="linkbtn" data-act="toastmsg" data-v="Terms page goes here">Terms</button><button class="linkbtn" data-act="toastmsg" data-v="Privacy policy goes here">Privacy</button></div>
+  ${PW.taster ? '' : `<button class="btn ghost" data-act="pwclose">${PW.close === 'intro' ? 'Maybe later, try a free lesson' : 'Maybe later'}</button>`}${PW.taster ? terms : ''}</div>
+  ${PW.taster ? '' : terms}
   ${gate}`;
 };
 
@@ -1333,13 +1451,29 @@ function render() {
   const showTabs = ['home', 'path', 'ask', 'studio', 'league', 'test', 'streak', 'feedback'].includes(view);
   tabs.style.display = showTabs ? '' : 'none';
   document.body.classList.toggle('tabs-on', showTabs);
+  document.body.dataset.view = view === 'first' && OB && OB.said ? 'firstsaid' : view;
+  document.body.classList.toggle('pwt', view === 'paywall' && !!PW.taster);
   const extra = app.querySelector('.ctabar') ? 150 : app.querySelector('.cta') ? 90 : 0; // room to scroll past the pinned buttons
   app.style.paddingBottom = `calc(${(showTabs ? 96 : 24) + extra}px + env(safe-area-inset-bottom))`;
+  // Onboarding screens are exactly one screen tall: leave only the room the pinned buttons take.
+  if (['meet', 'care', 'handover', 'kidhello', 'handback', ...OBSTEPS].includes(view) || (view === 'paywall' && PW.taster)) { const cb = app.querySelector('.ctabar'); if (cb) app.style.paddingBottom = Math.max(0, innerHeight - cb.getBoundingClientRect().top) + 'px'; }
   for (const b of tabs.querySelectorAll('button')) b.classList.toggle('on', b.dataset.v === (view === 'streak' ? 'home' : view));
 }
 
 const shuffle = a => a.slice().sort(() => Math.random() - .5);
 const words = id => sayOf(id).replace(/[?!.,]/g, '').split(/\s+/).filter(Boolean);
+// Taster lesson at the end of onboarding: the first three phrases of the path, said aloud, then a quick quiz.
+// It counts as lesson 1, then goes straight to the paywall while Bagha is celebrating.
+function startTaster() {
+  const les = LESSONS[S.track][0], ids = les.ids.slice(0, 3);
+  const pool = Object.keys(PH).filter(k => PH[k].track === S.track);
+  const others = id => shuffle(pool.filter(k => k !== id && PH[k].en !== PH[id].en)).slice(0, 2);
+  const steps = [];
+  ids.forEach(id => steps.push({k:'listen', id}, {k:'say', id}));
+  shuffle(ids).forEach(id => steps.push({k:'match', id, opts: shuffle([id, ...others(id)])}));
+  L = {practice:false, taster:true, handed: !!(OB && OB.handed), chat:null, track:S.track, title:les.t, ids, steps, i:0, taps:0, pick:null, built:[], checked:null, score:0, qs:ids.length};
+  view = 'lesson'; render(); window.scrollTo(0, 0);
+}
 function startLesson(idx) {
   if (lessonLocked(idx != null ? idx : lessonNo())) { openPaywall('home'); return; }
   const ls = LESSONS[S.track], practice = idx != null, n = practice ? idx : lessonNo(), les = ls[n % ls.length];
@@ -1396,7 +1530,11 @@ document.addEventListener('click', e => {
     if (p) Object.assign(p, info); else { p = Object.assign(fresh(), info, {startDay: today()}); ALL.profiles.push(p); OB.pid = p.id; }
     S = p; save(); view = 'plan'; render(); window.scrollTo(0, 0);
   }
-  else if (a === 'obfirst') { view = 'first'; render(); window.scrollTo(0, 0); }
+  else if (a === 'obfirst') { if (isKid()) { view = 'handover'; render(); window.scrollTo(0, 0); } else startTaster(); }
+  else if (a === 'kidhere') { view = 'kidhello'; render(); window.scrollTo(0, 0); }
+  else if (a === 'kidaway') { OB.handed = false; startTaster(); }
+  else if (a === 'kidgo') { OB.handed = true; startTaster(); }
+  else if (a === 'grownup') { openPaywall('home', 'home'); PW.taster = true; PW.gate = {a: 3 + Math.floor(Math.random() * 6), b: 4 + Math.floor(Math.random() * 5), entry: true}; render(); setTimeout(() => { const i = document.getElementById('gateans'); if (i) i.focus(); }, 50); }
   else if (a === 'obsaid') { OB.said = true; render(); window.scrollTo(0, 0); }
   else if (a === 'obdone') { OB = null; view = 'home'; render(); window.scrollTo(0, 0); }
   else if (a === 'replay') { startLesson(Number(v)); }
@@ -1406,10 +1544,11 @@ document.addEventListener('click', e => {
   else if (a === 'finish') { if (!ALL.premium && !ALL.pwSeen) { ALL.pwSeen = true; save(); openPaywall('home'); } else { view = 'home'; render(); window.scrollTo(0, 0); } }
   else if (a === 'plan') { PW.plan = v; render(); }
   else if (a === 'trial') { PW.gate = {a: 3 + Math.floor(Math.random() * 6), b: 4 + Math.floor(Math.random() * 5)}; render(); setTimeout(() => { const i = document.getElementById('gateans'); if (i) i.focus(); }, 50); }
-  else if (a === 'gateno') { PW.gate = null; render(); }
+  else if (a === 'gateno') { if (PW.gate && PW.gate.entry) { PW.gate = null; view = 'handback'; render(); return; } PW.gate = null; render(); }
   else if (a === 'gateok') {
     const i = document.getElementById('gateans'); const ok = i && Number(i.value) === PW.gate.a * PW.gate.b;
     if (!ok) { toast('Not quite. Ask a grown-up to help.'); return; }
+    if (PW.gate.entry) { PW.gate = null; OB = null; render(); window.scrollTo(0, 0); return; }
     ALL.premium = PW.plan; save(); PW.gate = null; toast(PW.plan === 'year' ? 'Free trial started (demo, no payment taken)' : 'Subscribed (demo, no payment taken)');
     view = PW.next; render(); window.scrollTo(0, 0);
   }
@@ -1440,9 +1579,10 @@ document.addEventListener('click', e => {
   else if (a === 'pick') { L.pick = v; if (v === L.steps[L.i].id) L.score++; render(); }
   else if (a === 'next') {
     if (L.i < L.steps.length - 1) { L.i++; L.taps = 0; L.pick = null; L.built = []; L.checked = null; render(); window.scrollTo(0, 0); }
+    else if (L.taster) { lastResult = complete(); ALL.pwSeen = true; save(); if (L.handed && !ALL.premium) { view = 'handback'; render(); window.scrollTo(0, 0); return; } OB = null; if (ALL.premium) { view = 'done'; render(); } else { openPaywall('home', 'home'); PW.taster = true; render(); } window.scrollTo(0, 0); }
     else { lastResult = complete(); view = 'done'; render(); window.scrollTo(0, 0); }
   }
-  else if (a === 'quit') { view = 'home'; L = null; render(); }
+  else if (a === 'quit') { if (L && L.taster && OB) { view = 'plan'; L = null; render(); return; } view = 'home'; L = null; render(); }
   else if (a === 'ltab') { leagueTab = v; render(); }
   else if (a === 'skip') { ALL.offset += Number(v); save(); toast('Skipped ' + v + ' day' + (v === '1' ? '' : 's')); render(); }
   else if (a === 'reset') { ALL = {offset:0, active:null, profiles:[]}; S = null; save(); view = 'meet'; render(); }
@@ -1471,10 +1611,18 @@ document.addEventListener('change', e => {
 // Onboarding demo: start at any step with sample answers filled in, saving nothing.
 function startDemo(step) {
   DEMO = true; ALL = {offset:0, active:null, profiles:[], premium:false}; S = null;
-  const order = ['meet', 'care', ...OBSTEPS]; const at = Math.max(0, order.indexOf(step));
+  const order = ['meet', 'care', ...OBSTEPS, 'handover', 'kidhello', 'taster', 'handback', 'tpay']; const at = Math.max(0, order.indexOf(step));
   OB = {track:'adults', gender:'man', name:'Sam', age:'25–34', why:['inlaws', 'kids'], level:'few', goal:'5', remind:'Evening · 7pm', pid:null, said:false};
   if (at <= order.indexOf('who')) OB = {track:null, gender:'', age:'', name:'', why:[], level:'', goal:'', remind:'', pid:null, said:false};
   if (at >= order.indexOf('plan')) { const p = Object.assign(fresh(), {name: OB.name, age: OB.age, track: OB.track, gender: OB.gender, why: OB.why, level: OB.level, goal: OB.goal, remind: OB.remind, startDay: today()}); ALL.profiles.push(p); S = p; OB.pid = p.id; }
+  if (['handover', 'kidhello', 'handback'].includes(step)) {
+    OB = {track:'kids', gender:'boy', name:'Ibby', age:'7–8', why:['elders'], level:'few', goal:'5', remind:'After school · 4pm', pid:null, said:false};
+    S = Object.assign(fresh(), {name:'Ibby', age:'7–8', track:'kids', gender:'boy', why:OB.why, level:OB.level, goal:OB.goal, remind:OB.remind, startDay: today()}); ALL.profiles = [S]; OB.pid = S.id;
+    if (step === 'handback') { OB.handed = true; startTaster(); L.score = 3; lastResult = complete(); }
+    view = step; render(); window.scrollTo(0, 0); return;
+  }
+  if (step === 'taster') { startTaster(); return; }
+  if (step === 'tpay') { startTaster(); L.score = 3; lastResult = complete(); openPaywall('home', 'home'); PW.taster = true; render(); return; }
   view = order[at]; render(); window.scrollTo(0, 0);
 }
 if (location.hash === '#onboarding') startDemo('meet'); else render();
