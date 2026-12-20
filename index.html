@@ -1168,7 +1168,7 @@ let PW = {plan: 'year', next: 'home', close: 'home', gate: null};
 const FREE_UNITS = 1; // Unit 1 is free for everyone
 const lessonLocked = (idx) => { const ls = LESSONS[S.track], l = ls[idx % ls.length]; return !ALL.premium && l.unit >= FREE_UNITS; };
 const openPaywall = (next, close) => { PW = {plan: 'year', next: next || 'home', close: close || next || 'home', gate: null}; view = 'paywall'; render(); window.scrollTo(0, 0); };
-const PERKS = ['Every lesson, with new ones added every month', 'Up to 5 family members, one price', 'Bagha’s moods, streaks and daily scores', 'Real family voices, not robots'];
+const PERKS = ['Every lesson, with new ones added every week', 'Up to 5 family members, one price', 'Bagha’s moods, streaks and daily scores', 'Real family voices, not robots'];
 V.paywall = () => {
   const yr = PW.plan === 'year';
   const terms = `<p class="mute" style="font-size:12px;text-align:center">${yr ? 'Free for 7 days, then £39.99 a year.' : '£5.99 a month.'} Renews automatically until you cancel. Cancel any time in your phone’s subscription settings.</p>
@@ -1193,7 +1193,7 @@ V.paywall = () => {
     return `<div class="pwhero"><video src="vid/adventure.mp4" poster="vid/adventure.jpg" autoplay muted loop playsinline aria-label="Bagha waving in front of a sunny valley"></video></div>
       <div class="pwhead"><p class="label" style="color:var(--green)">LESSON 1 DONE · BAGHA IS ${lastResult.after - lastResult.before}% HAPPIER</p><h1>Join Bagha on a Sylheti adventure!</h1></div>
     <div class="pstrip">${ls.map((l, i) => `<div class="pst ${i === 0 ? 'pdone' : i === 1 ? 'pnext' : 'plock'}"><span class="pdot">${i === 0 ? '✓' : i === 1 ? `<img src="${IMG('face')}" alt="">` : '🔒'}</span><span>${esc(l.t)}</span></div>`).join('')}</div>
-    <p class="mute" style="font-size:13px;text-align:center;margin-top:-4px">${LESSONS[S.track].length} lessons on ${S.track === 'kids' ? esc(S.name) + '’s' : 'your'} path. Unlock them all.</p>`;
+    <p class="mute" style="font-size:13px;text-align:center;margin-top:-4px">${LESSONS[S.track].length} lessons on ${S.track === 'kids' ? esc(S.name) + '’s' : 'your'} path, <b style="color:var(--green)">plus new ones every week</b>.</p>`;
   })() : `<div class="col center" style="gap:6px">
     ${bagha('cheer', 'Bagha jumping for joy', 170)}
     <h1 style="font-size:32px;line-height:1.1">Keep Bagha happy every day</h1>
