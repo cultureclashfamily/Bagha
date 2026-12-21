@@ -1070,7 +1070,7 @@ V.streak = () => {
   }
   return `
   <div class="row"><button class="x" data-act="go" data-v="home" aria-label="Back"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" stroke="#1B2B24" stroke-width="2.5" fill="none" stroke-linecap="round"/></svg></button><h1 style="font-size:28px">Your streak</h1></div>
-  <div class="card" style="background:#B34E00;color:#fff"><p class="big" style="font-size:48px">${c.streak} days</p><p style="font-weight:800">Your best: ${S.best} days</p></div>
+  <div class="card" style="background:#B34E00;color:#fff"><p class="big" style="font-size:48px">${c.streak} day${c.streak === 1 ? '' : 's'}</p><p style="font-weight:800">Your best: ${S.best} day${S.best === 1 ? '' : 's'}</p></div>
   <div class="card col"><span class="label">LAST 4 WEEKS</span><div class="grid28">${cells}</div></div>
   ${scoreCard()}
   <div class="card row"><svg width="34" height="34" viewBox="0 0 24 24" aria-hidden="true" style="flex:none"><path d="M12 2l8 3v6c0 5-3.5 9-8 11-4.5-2-8-6-8-11V5z" fill="#0B7A55"/><path d="M8 12l3 3 5-6" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg>
@@ -1227,11 +1227,13 @@ V.done = () => {
   <button class="btn cta" data-act="finish" style="margin-top:auto">Finish</button>`;
 };
 
+// League points this week (Monday to Sunday), the same rule as the real app: 10 a lesson or bonus round, plus 5 per right answer.
+const weekXp = P => { const t = today(), from = t - ((t + 3) % 7); return P.scores.filter(x => x.d >= from && x.d <= t).reduce((n, x) => n + 10 + 5 * (x.sc || 0), 0); };
 V.league = () => {
   const c = cur();
   const sets = {
-    family: [...ALL.profiles.map(p => [p === S ? p.name + ' (you)' : p.name, 120 * Math.max(1, p.done.length), cur(p).happy, p === S ? 1 : 0]), ['Cousin Aisha', 290, 70], ['Nani', 120, 64]],
-    friends: [['Zayn', 370, 80], ['You', 120 * Math.max(1, S.done.length), c.happy, 1], ['Maryam', 260, 74], ['Ibrahim', 150, 41]]
+    family: [...ALL.profiles.map(p => [p === S ? p.name + ' (you)' : p.name, weekXp(p), cur(p).happy, p === S ? 1 : 0]), ['Cousin Aisha', 95, 70], ['Nani', 60, 64]],
+    friends: [['Zayn', 120, 80], ['You', weekXp(S), c.happy, 1], ['Maryam', 85, 74], ['Ibrahim', 40, 41]]
   };
   const rows = sets[leagueTab].slice().sort((a, b) => b[1] - a[1]).map((r, i) => `
     <div class="lg ${r[3] ? 'me' : ''}"><span class="big" style="width:22px;text-align:center;font-size:20px">${i + 1}</span>
