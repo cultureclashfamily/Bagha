@@ -3,6 +3,6 @@
 window.BAGHA_STORES = {
   android: '', // e.g. https://play.google.com/store/apps/details?id=com.cultureclashfamily.bagha
   ios: '',     // e.g. https://apps.apple.com/gb/app/bagha/id0000000000
-  preview: '../', // the free lesson in the browser, used while the apps aren't out yet
+  preview: 'app/', // the free lesson in the browser, used while the apps aren't out yet
 };
 window.baghaPlatform = () => /android/i.test(navigator.userAgent) ? 'android' : /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1) ? 'ios' : 'other';

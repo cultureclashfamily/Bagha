@@ -1,0 +1,1691 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<base href="../">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bagha prototype</title>
+<meta name="claude:search" content="A phone prototype of Bagha, a daily Sylheti language app where a tiger cub pet gets happier as you keep up your lessons and sadder when you skip days. You do short lessons that play native-speaker recordings, practise saying phrases, match meanings, and watch your streak and the pet's happiness change. A Studio lets a native speaker add a recording for each phrase.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@500;700;800;900&display=swap">
+<style>
+:root{color-scheme:light;--bg:#F3F7F1;--card:#FFFFFF;--ink:#1B2B24;--mute:#4A5D54;--line:#E4EAE4;--green:#0B7A55;--green-d:#075C40;--mint:#E6F3EC;--yellow:#FFC845;--orange:#F28C28;--rust:#B34E00;--red:#B3261E}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 'Nunito',system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.big{font-family:'Baloo 2','Nunito',sans-serif;line-height:1.05;margin:0}
+p{margin:0}
+button,input,label.btn{font:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
+img{display:block;max-width:100%}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#app{max-width:480px;margin:0 auto;min-height:100vh;min-height:100dvh;padding:18px 18px 96px;display:flex;flex-direction:column;gap:12px}
+.card{background:var(--card);border-radius:20px;padding:14px 16px}
+.row{display:flex;align-items:center;gap:10px}
+.between{justify-content:space-between}
+.col{display:flex;flex-direction:column;gap:10px}
+.center{text-align:center;align-items:center}
+.label{font-size:13px;font-weight:800;color:var(--mute)}
+.mute{color:var(--mute);font-weight:700}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;min-height:52px;border:0;border-radius:999px;padding:12px 20px;font-weight:800;font-size:18px;text-decoration:none;background:var(--green);color:#fff;width:100%}
+.btn.yellow{background:var(--yellow);color:#3B2314}
+.btn.ghost{background:var(--card);color:var(--green);border:2px solid var(--green)}
+.btn.small{min-height:44px;font-size:15px;padding:8px 14px;width:auto}
+.btn[disabled]{opacity:.45;cursor:default}
+.chip{border:0;border-radius:999px;padding:9px 14px;font-weight:800;font-size:14px;background:#EEF2EE;color:var(--ink);min-height:40px}
+.chip.on{background:var(--green);color:#fff}
+.scene{width:calc(100% + 36px);margin:0 -18px;aspect-ratio:1/1;max-height:62vh;overflow:hidden;border-radius:0 0 28px 28px;background:#dfe9df;align-self:center}
+.scene video,.vpet video{width:100%;height:100%;object-fit:cover;display:block}
+.vpet{overflow:hidden}
+.pet{width:230px;height:230px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;align-self:center}
+.pet img{width:184px;animation:breathe 3s ease-in-out infinite alternate;transform-origin:50% 100%}
+@keyframes breathe{from{transform:scale(1)}to{transform:scale(1.02)}}
+.bar{height:14px;background:var(--line);border-radius:999px;overflow:hidden}
+.bar i{display:block;height:100%;border-radius:999px;transition:width .6s}
+.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center}
+.dot{width:32px;height:32px;margin:0 auto;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:14px}
+.d-done{background:var(--orange);color:#fff}.d-miss{background:var(--line);color:#5B7590}.d-none{background:#F3F7F1;color:#8A9A92}.d-today{border:3px dashed var(--orange);color:var(--rust);background:#fff}
+#tabs{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);display:flex;justify-content:center;padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
+#tabs div{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);width:100%;max-width:480px}
+#tabs button{background:none;border:0;min-height:52px;font-weight:800;font-size:13px;color:var(--mute);display:flex;flex-direction:column;align-items:center;gap:2px}
+#tabs button.on{color:var(--green)}
+#tabs button[hidden]{display:none}
+[data-act=star]:not(.on){color:#C9D3CC}
+textarea.fb{font:inherit;font-size:17px;min-height:120px;padding:12px;border-radius:16px;border:3px solid var(--line);resize:vertical}
+textarea.fb:focus{border-color:var(--green);outline:none}
+#tabs svg{width:24px;height:24px}
+.progress{flex:1;height:12px;background:var(--line);border-radius:999px;overflow:hidden}
+.progress i{display:block;height:100%;background:var(--green)}
+.x{width:44px;height:44px;border:0;background:none;display:flex;align-items:center;justify-content:center}
+.rom{font-family:'Baloo 2',sans-serif;font-size:34px;font-weight:800;color:var(--green);line-height:1.1}
+.tag{display:inline-block;background:var(--mint);color:var(--green-d);font-size:13px;font-weight:800;padding:5px 12px;border-radius:999px}
+.warn{background:#FFF7E0;color:#5A3A10;border-radius:16px;padding:12px 14px;font-weight:700;font-size:14px}
+.opt{width:100%;text-align:left;background:#fff;border:3px solid var(--line);border-radius:16px;padding:14px 16px;font-weight:800;font-size:18px;color:var(--ink);min-height:56px}
+.opt.right{border-color:var(--green);background:#F3FAF6}.opt.wrong{border-color:var(--red);background:#FFF5F4}
+.taps{display:flex;gap:10px;justify-content:center}
+.taps span{width:22px;height:22px;border-radius:50%;background:var(--line)}
+.taps span.on{background:var(--orange)}
+input[type=text]{width:100%;font-size:16px;font-weight:800;border:2px solid var(--line);border-radius:12px;padding:10px 12px;background:#fff;color:var(--ink)}
+.file{position:absolute;width:1px;height:1px;opacity:0}
+.grid28{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
+.grid28 div{height:34px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800}
+.lg{display:flex;align-items:center;gap:10px;background:#fff;border-radius:16px;padding:10px 12px;border:3px solid #fff}
+.lg.me{border-color:var(--green)}
+.lg img{width:44px;flex:none}
+.askcard{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:0;border-radius:20px;padding:10px 12px;color:#fff;cursor:pointer;background:var(--green);font:inherit}
+.askcard:active{background:var(--green-d)}
+.askpet{flex:none;width:46px;height:46px;border-radius:50%;object-fit:cover;border:2px solid var(--yellow)}
+.asktitle{font-family:'Baloo 2',sans-serif;font-weight:800;font-size:19px;line-height:1.1}
+.asknew{background:var(--yellow);color:#3A2600;font-weight:900;font-size:10px;letter-spacing:.08em;padding:2px 7px;border-radius:999px}
+.askq{font-size:13px;font-weight:700;opacity:.92;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.askq b{color:var(--yellow)}
+.askmic{flex:none;width:38px;height:38px;border-radius:50%;background:var(--yellow);color:#3A2600;display:flex;align-items:center;justify-content:center}
+.askin{display:flex;gap:8px;align-items:center;background:#fff;border:3px solid var(--line);border-radius:999px;padding:6px 6px 6px 16px}
+.askin input{flex:1;min-width:0;border:0;outline:0;font:inherit;font-size:17px;font-weight:700;background:transparent;color:var(--ink)}
+.mic{width:96px;height:96px;border-radius:50%;border:0;background:var(--green);color:#fff;display:flex;align-items:center;justify-content:center;align-self:center;box-shadow:0 6px 0 #075C40}
+.mic.on{background:#D2366E;box-shadow:0 6px 0 #9E1F4F;animation:micpulse 1.2s ease-in-out infinite}
+@keyframes micpulse{50%{transform:scale(1.06)}}
+.heard{min-height:24px;text-align:center;font-weight:800;color:var(--ink);font-size:17px}
+.lcard{display:flex;align-items:center;gap:8px;border-radius:24px;padding:18px 14px 18px 18px;overflow:hidden}
+.lpet{width:112px;height:112px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;flex:none}
+.lpet img{width:94px}
+.pill{align-self:flex-start;border-radius:999px;padding:6px 12px;font-weight:900;font-size:13px}
+.ava{border-radius:50%;color:#fff;font-family:'Baloo 2',sans-serif;font-weight:800;display:flex;align-items:center;justify-content:center;flex:none;line-height:1}
+.obtop{display:flex;align-items:center;gap:10px}
+.steps{flex:1;display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:5px}
+.steps i{height:8px;border-radius:999px;background:var(--line)}.steps i.on{background:var(--green)}
+.who{display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:#fff;border:3px solid var(--line);border-radius:24px;padding:14px;color:var(--ink)}
+.who .lpet{width:96px;height:96px;background:var(--mint)}.who .lpet img{width:84px}
+.who h3{font-size:24px}
+/* ---------- onboarding look ---------- */
+body[data-view=meet],body[data-view=firstsaid]{background:linear-gradient(180deg,#0A5F43 0%,#0E8A60 48%,#F7D36B 100%) fixed}
+body[data-view=handover],body[data-view=kidhello],body[data-view=handback]{background:linear-gradient(180deg,#0A5F43 0%,#0E8A60 48%,#F7D36B 100%) fixed}
+body[data-view=care]{background:linear-gradient(180deg,#22394A 0%,#3F5F75 50%,#C9D9E4 100%) fixed}
+body[data-view=who],body[data-view=name],body[data-view=age],body[data-view=why],body[data-view=level],body[data-view=goal]{background:radial-gradient(120% 60% at 100% 0%,#FFE9A8 0%,rgba(255,233,168,0) 55%),radial-gradient(90% 50% at 0% 0%,#BFE8D2 0%,rgba(191,232,210,0) 60%),var(--bg) fixed}
+body[data-view=plan],body[data-view=first]{background:radial-gradient(130% 70% at 50% 0%,#FFE08A 0%,rgba(255,224,138,0) 60%),radial-gradient(80% 40% at 0% 100%,#BFE8D2 0%,rgba(191,232,210,0) 70%),var(--bg) fixed}
+body[data-view=handover] .ctabar,body[data-view=kidhello] .ctabar,body[data-view=handback] .ctabar,body[data-view=meet] .ctabar,body[data-view=care] .ctabar,body[data-view=firstsaid] .ctabar{background:transparent;box-shadow:none}
+body[data-view=meet] .ctabar .btn,body[data-view=care] .ctabar .btn,body[data-view=who] .ctabar .btn,body[data-view=name] .ctabar .btn,body[data-view=age] .ctabar .btn,body[data-view=why] .ctabar .btn,body[data-view=level] .ctabar .btn,body[data-view=goal] .ctabar .btn,body[data-view=plan] .ctabar .btn,body[data-view=first] .ctabar .btn,body[data-view=firstsaid] .ctabar .btn,body[data-view=handover] .ctabar .btn,body[data-view=kidhello] .ctabar .btn,body[data-view=handback] .ctabar .btn{min-height:60px;font-family:'Baloo 2',sans-serif;font-size:21px;letter-spacing:.2px;position:relative;transition:transform .08s,box-shadow .08s}
+body[data-view=meet] .ctabar .btn.yellow,body[data-view=care] .ctabar .btn.yellow,body[data-view=who] .ctabar .btn.yellow,body[data-view=name] .ctabar .btn.yellow,body[data-view=age] .ctabar .btn.yellow,body[data-view=why] .ctabar .btn.yellow,body[data-view=level] .ctabar .btn.yellow,body[data-view=goal] .ctabar .btn.yellow,body[data-view=plan] .ctabar .btn.yellow,body[data-view=first] .ctabar .btn.yellow,body[data-view=firstsaid] .ctabar .btn.yellow,body[data-view=handover] .ctabar .btn.yellow,body[data-view=kidhello] .ctabar .btn.yellow,body[data-view=handback] .ctabar .btn.yellow{background:linear-gradient(180deg,#FFD84D,#FFB300);color:#3A2600;box-shadow:0 5px 0 #C98A00,0 10px 22px rgba(201,138,0,.28);padding-right:64px;padding-left:64px}
+body[data-view=meet] .ctabar .btn.yellow::after,body[data-view=care] .ctabar .btn.yellow::after,body[data-view=who] .ctabar .btn.yellow::after,body[data-view=name] .ctabar .btn.yellow::after,body[data-view=age] .ctabar .btn.yellow::after,body[data-view=why] .ctabar .btn.yellow::after,body[data-view=level] .ctabar .btn.yellow::after,body[data-view=goal] .ctabar .btn.yellow::after,body[data-view=plan] .ctabar .btn.yellow::after,body[data-view=first] .ctabar .btn.yellow::after,body[data-view=firstsaid] .ctabar .btn.yellow::after,body[data-view=handover] .ctabar .btn.yellow::after,body[data-view=kidhello] .ctabar .btn.yellow::after,body[data-view=handback] .ctabar .btn.yellow::after{content:'';position:absolute;right:8px;top:50%;width:44px;height:44px;margin-top:-22px;border-radius:50%;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 12h13M13 6l6 6-6 6' fill='none' stroke='%23C98A00' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/22px no-repeat;box-shadow:0 2px 0 rgba(0,0,0,.08)}
+body[data-view=meet] .ctabar .btn.yellow:active,body[data-view=care] .ctabar .btn.yellow:active,body[data-view=who] .ctabar .btn.yellow:active,body[data-view=name] .ctabar .btn.yellow:active,body[data-view=age] .ctabar .btn.yellow:active,body[data-view=why] .ctabar .btn.yellow:active,body[data-view=level] .ctabar .btn.yellow:active,body[data-view=goal] .ctabar .btn.yellow:active,body[data-view=plan] .ctabar .btn.yellow:active,body[data-view=first] .ctabar .btn.yellow:active,body[data-view=firstsaid] .ctabar .btn.yellow:active,body[data-view=handover] .ctabar .btn.yellow:active,body[data-view=kidhello] .ctabar .btn.yellow:active,body[data-view=handback] .ctabar .btn.yellow:active{transform:translateY(4px);box-shadow:0 1px 0 #C98A00,0 4px 10px rgba(201,138,0,.2)}
+body[data-view=meet] .ctabar .btn.yellow[disabled],body[data-view=care] .ctabar .btn.yellow[disabled],body[data-view=who] .ctabar .btn.yellow[disabled],body[data-view=name] .ctabar .btn.yellow[disabled],body[data-view=age] .ctabar .btn.yellow[disabled],body[data-view=why] .ctabar .btn.yellow[disabled],body[data-view=level] .ctabar .btn.yellow[disabled],body[data-view=goal] .ctabar .btn.yellow[disabled],body[data-view=plan] .ctabar .btn.yellow[disabled],body[data-view=first] .ctabar .btn.yellow[disabled],body[data-view=firstsaid] .ctabar .btn.yellow[disabled]{opacity:1;background:#E4E9E5;color:#8A9A92;box-shadow:0 5px 0 #C9D2CC}
+body[data-view=meet] .ctabar .btn.yellow[disabled]::after,body[data-view=care] .ctabar .btn.yellow[disabled]::after,body[data-view=who] .ctabar .btn.yellow[disabled]::after,body[data-view=name] .ctabar .btn.yellow[disabled]::after,body[data-view=age] .ctabar .btn.yellow[disabled]::after,body[data-view=why] .ctabar .btn.yellow[disabled]::after,body[data-view=level] .ctabar .btn.yellow[disabled]::after,body[data-view=goal] .ctabar .btn.yellow[disabled]::after,body[data-view=plan] .ctabar .btn.yellow[disabled]::after,body[data-view=first] .ctabar .btn.yellow[disabled]::after,body[data-view=firstsaid] .ctabar .btn.yellow[disabled]::after{background-color:#F3F6F4;filter:grayscale(1);opacity:.6}
+body[data-view=handover] .ctabar .btn.yellow,body[data-view=kidhello] .ctabar .btn.yellow,body[data-view=handback] .ctabar .btn.yellow,body[data-view=meet] .ctabar .btn.yellow,body[data-view=care] .ctabar .btn.yellow,body[data-view=firstsaid] .ctabar .btn.yellow{box-shadow:0 5px 0 #C98A00,0 0 0 4px rgba(255,255,255,.55),0 14px 30px rgba(0,0,0,.25)}
+body[data-view=meet] .ctabar .btn.ghost,body[data-view=care] .ctabar .btn.ghost,body[data-view=who] .ctabar .btn.ghost,body[data-view=name] .ctabar .btn.ghost,body[data-view=age] .ctabar .btn.ghost,body[data-view=why] .ctabar .btn.ghost,body[data-view=level] .ctabar .btn.ghost,body[data-view=goal] .ctabar .btn.ghost,body[data-view=plan] .ctabar .btn.ghost,body[data-view=first] .ctabar .btn.ghost,body[data-view=firstsaid] .ctabar .btn.ghost,body[data-view=handover] .ctabar .btn.ghost,body[data-view=kidhello] .ctabar .btn.ghost,body[data-view=handback] .ctabar .btn.ghost{background:rgba(255,255,255,.92);border:3px solid #fff;color:var(--green-d);box-shadow:0 4px 0 rgba(0,0,0,.12)}
+body[data-view=who] .ctabar,body[data-view=name] .ctabar,body[data-view=age] .ctabar,body[data-view=why] .ctabar,body[data-view=level] .ctabar,body[data-view=goal] .ctabar,body[data-view=plan] .ctabar,body[data-view=first] .ctabar{background:transparent;box-shadow:none}
+body[data-view=who]::after,body[data-view=name]::after,body[data-view=age]::after,body[data-view=why]::after,body[data-view=level]::after,body[data-view=goal]::after,body[data-view=plan]::after,body[data-view=first]::after{content:'';position:fixed;left:0;right:0;bottom:0;height:calc(120px + env(safe-area-inset-bottom));background:linear-gradient(rgba(243,247,241,0),rgba(243,247,241,.92) 55%);pointer-events:none;z-index:4}
+.hero{position:relative;margin:-18px -18px 0;height:min(60vh,500px);overflow:hidden;-webkit-mask-image:linear-gradient(#000 60%,transparent);mask-image:linear-gradient(#000 60%,transparent)}
+.hero video{width:100%;height:100%;object-fit:cover;display:block}
+.herotxt{text-align:center;margin-top:-56px;position:relative;display:flex;flex-direction:column;gap:10px;color:#fff;padding:0 6px}
+.herotxt h1{color:#fff;font-size:46px;line-height:1.02;text-shadow:0 3px 14px rgba(0,0,0,.25)}
+.herotxt h1 em{font-style:normal;color:var(--yellow)}
+body[data-view=care] .herotxt h1 em{color:#A9DBFF}
+.herotxt p{font-size:19px;font-weight:800;color:#fff;opacity:.95;text-shadow:0 1px 8px rgba(0,0,0,.2)}
+.say{position:absolute;top:22px;left:18px;background:#fff;color:var(--green-d);font-family:'Baloo 2',sans-serif;font-weight:800;font-size:20px;padding:8px 16px;border-radius:20px 20px 20px 6px;box-shadow:0 6px 18px rgba(0,0,0,.18);animation:bob 2.4s ease-in-out infinite}
+.spark{position:absolute;width:18px;height:18px;background:var(--yellow);clip-path:polygon(50% 0,61% 38%,100% 50%,61% 62%,50% 100%,39% 62%,0 50%,39% 38%);animation:twinkle 2.6s ease-in-out infinite;opacity:.9}
+.leaf{position:absolute;width:22px;height:12px;background:#7ED957;border-radius:0 100% 0 100%;animation:drift 7s linear infinite;opacity:.85}
+.rain{position:absolute;inset:0;background:repeating-linear-gradient(105deg,rgba(255,255,255,0) 0 18px,rgba(200,230,255,.35) 18px 19px,rgba(255,255,255,0) 19px 42px);background-size:100% 220px;animation:rain .7s linear infinite;pointer-events:none}
+@keyframes bob{50%{transform:translateY(-6px)}}
+@keyframes twinkle{50%{transform:scale(.55) rotate(25deg);opacity:.45}}
+@keyframes drift{0%{transform:translate(0,-30px) rotate(0)}100%{transform:translate(40px,520px) rotate(320deg)}}
+@keyframes rain{to{background-position:0 220px}}
+.ob4b{box-shadow:0 4px 0 rgba(27,43,36,.06)}
+.ob4b:nth-child(1){background:#E3F2FF}.ob4b:nth-child(2){background:#FFE6EE}.ob4b:nth-child(3){background:#FFF2C7}.ob4b:nth-child(4){background:#ECE5FF}
+.ob4b.on{border-color:var(--green);transform:scale(1.03);box-shadow:0 8px 20px rgba(11,122,85,.2)}
+.obopt{box-shadow:0 3px 0 rgba(27,43,36,.05)}
+body .obopt.on{background:#FFF6D8;border-color:#F2B705}
+body .obopt.on .obtick{background:#F2B705;border-color:#F2B705}
+body .age.on{background:#FFF6D8;border-color:#F2B705;color:var(--ink)}
+.obtop .steps i{height:10px}.obtop .steps i.on{background:linear-gradient(90deg,var(--green),#20B07A)}
+.card.tight{padding:10px 14px}
+.obtick.sm{width:22px;height:22px;border-radius:7px;font-size:13px}
+body[data-view=plan] #app{gap:9px}
+.lgs{display:flex;align-items:center;gap:10px;border-radius:14px;padding:5px 8px;border:2px solid transparent}
+.lgs.me{border-color:var(--green);background:#F2FAF5}
+.lgn{width:16px;text-align:center;font-family:'Baloo 2',sans-serif;font-weight:800;font-size:17px}
+.lgav{flex:none;width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;overflow:hidden}.lgav img{width:36px}
+.lgs b{display:block;font-weight:900;font-size:15px;line-height:1.15}.lgs small{display:block;color:var(--mute);font-size:12px;font-weight:700;line-height:1.2}
+.lgxp{font-family:'Baloo 2',sans-serif;font-weight:800;font-size:16px}
+@media (max-height:780px){body[data-view=plan] #app{zoom:.9}}
+@media (max-height:700px){body[data-view=plan] #app{zoom:.82}.hero{height:50vh}.herotxt h1{font-size:40px}}
+.pwt #app{gap:9px}
+.pwt #app>.row.between:first-child{position:absolute;top:14px;right:14px;z-index:3}.pwt #app>.row.between:first-child .x{background:rgba(255,255,255,.85);border-radius:50%}
+.pwt #app>*{flex-shrink:0}.pwt #app{gap:6px}.pwt .pdot{width:40px;height:40px}.pwt .pdot img{width:30px}.pwt .pst{font-size:11.5px;gap:4px}.pwhead h1{font-size:26px!important}.pwt #app>.pwhero{flex-shrink:1}
+.pwt .famrow{flex-direction:row;justify-content:center;gap:10px;text-align:left}.pwt .famav span{width:32px;height:32px;font-size:15px;margin-left:-8px}
+@media (max-height:720px){.pwt .pst>span:last-child{display:none}.pwt .famrow p{font-size:13px}.pwhead h1{font-size:23px!important}.pwhero{margin-bottom:-24px}}
+.plans2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:4px 0 16px}
+.plans2 .plan{flex-direction:column-reverse;align-items:flex-start;gap:2px;padding:12px 12px 10px}.plans2 .plan .big{font-size:24px!important}
+.plans2 .plan .col span:first-child{font-size:16px!important}.plans2 .plan .col span:last-child{font-size:12.5px!important;line-height:1.25}
+.plans2 .badge{right:8px}
+.pwt .pstrip{padding-bottom:2px}.pwt .pst{flex-basis:80px}
+.pwt #app{height:100vh;height:100dvh;min-height:0;box-sizing:border-box}
+.pwhero{flex:1 1 0;min-height:110px;max-height:400px;margin:-18px -18px -34px;overflow:hidden;-webkit-mask-image:linear-gradient(#000 70%,transparent);mask-image:linear-gradient(#000 70%,transparent)}
+.pwhero video{width:100%;height:100%;object-fit:cover;object-position:50% 0%;display:block}
+.pwhead{text-align:center;position:relative}.pwhead h1{font-size:28px;line-height:1.1;margin-top:2px}
+.famrow{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center}.famrow p{font-size:14px;margin:0}
+.famav{display:flex}.famav span{width:38px;height:38px;border-radius:50%;border:3px solid #fff;margin-left:-9px;display:grid;place-items:center;font-weight:900;font-size:18px;color:#4A5D54;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,.12)}.famav span:first-child{margin-left:0}.famav img{width:100%;height:100%;object-fit:cover}
+.pwt .plan{padding:10px 14px}.pwt .ctabar{gap:8px}.pwt .ctabar p{margin:0}.pwt .ctabar .row{margin-top:-4px}
+.pstrip{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 6px;scroll-snap-type:x mandatory}
+.pst{flex:0 0 92px;scroll-snap-align:start;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;font-weight:800;font-size:12px;line-height:1.2;color:var(--mute)}
+.pdot{width:52px;height:52px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:20px;background:#E9EEEA;border:3px solid #fff;box-shadow:0 3px 0 rgba(0,0,0,.06)}
+.pst.pdone .pdot{background:var(--green);color:#fff}.pst.pnext .pdot{background:var(--yellow);box-shadow:0 0 0 5px rgba(255,200,69,.35)}.pst.pnext .pdot img{width:40px}.pst.pnext{color:var(--ink)}
+.pst.plock .pdot{font-size:18px;opacity:.75}
+.obopt.sm{min-height:46px;padding:9px 12px;font-size:15px;line-height:1.25;gap:10px}
+.obopt.sm .obtick{width:24px;height:24px}
+.minib{background:#fff;border-radius:999px;padding:2px 10px;font-weight:900;font-size:13px;color:var(--green-d);box-shadow:0 2px 6px rgba(0,0,0,.08)}
+.remc{flex:none;width:44px;height:44px;border-radius:50%;background:#FFF1C9;display:flex;align-items:center;justify-content:center}
+.ob4{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.ob4b{display:flex;flex-direction:column;align-items:center;gap:6px;background:#fff;border:3px solid var(--line);border-radius:20px;padding:14px 8px;font-family:'Baloo 2',sans-serif;font-weight:800;font-size:21px;color:var(--ink)}
+.ob4b .lpet{width:72px;height:72px}.ob4b .lpet img{width:64px}
+.ob4b.on,.obopt.on,.age.on{border-color:var(--green);background:#E6F4EE}
+.obopt{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:#fff;border:3px solid var(--line);border-radius:16px;padding:13px 14px;font-weight:800;font-size:17px;color:var(--ink);min-height:56px}
+.obtick{flex:none;width:26px;height:26px;border-radius:8px;border:2px solid var(--line);display:inline-flex;align-items:center;justify-content:center;font-weight:900;color:#fff;background:#fff}
+.obopt.on .obtick,.obtick.on{background:var(--green);border-color:var(--green)}
+.age.sm{font-family:inherit;font-size:15px;min-height:52px}
+.ages{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.age{min-height:64px;border:3px solid var(--line);background:#fff;border-radius:18px;font-family:'Baloo 2',sans-serif;font-weight:800;font-size:24px;color:var(--ink)}
+.age.on{border-color:var(--green);background:var(--mint);color:var(--green-d)}
+.bubble{position:relative;background:#fff;border-radius:20px;padding:12px 18px;font-family:'Baloo 2',sans-serif;font-weight:800;font-size:24px;color:var(--green);box-shadow:0 2px 0 var(--line);align-self:center;max-width:100%;overflow-wrap:anywhere}
+.bubble:after{content:'';position:absolute;left:50%;bottom:-10px;margin-left:-10px;border:10px solid transparent;border-top-color:#fff;border-bottom:0}
+input.name{font-family:'Baloo 2',sans-serif;font-size:28px;text-align:center;padding:14px;border-radius:18px;border-width:3px}
+input.name:focus{border-color:var(--green);outline:none}
+.lock{position:fixed;inset:0;z-index:4;background:linear-gradient(160deg,#173B2E 0%,#0B7A55 55%,#F28C28 130%);color:#fff;display:flex;flex-direction:column;align-items:center;padding:56px 16px 28px;overflow:auto}
+.lock .clock{font-family:'Baloo 2',sans-serif;font-weight:700;font-size:84px;line-height:1;letter-spacing:-1px}
+.notif.sm{margin-top:0;padding:11px 12px;border-radius:18px;box-shadow:0 6px 18px rgba(0,0,0,.14);animation:drop .6s ease-out .3s both}
+.notif{width:100%;max-width:420px;margin-top:34px;display:flex;gap:12px;align-items:flex-start;text-align:left;background:rgba(255,255,255,.92);color:var(--ink);border:0;border-radius:22px;padding:14px;box-shadow:0 10px 30px rgba(0,0,0,.25);animation:drop .5s ease-out}
+@keyframes drop{from{transform:translateY(-24px);opacity:0}to{transform:none;opacity:1}}
+.appicon{width:44px;height:44px;border-radius:12px;background:#FFC845;display:flex;align-items:center;justify-content:center;flex:none}
+.appicon img{width:38px}
+.learn{display:flex;align-items:center;gap:10px;background:#fff;border-radius:16px;padding:10px 14px;font-weight:800}
+.learn b{width:28px;height:28px;border-radius:50%;background:var(--mint);color:var(--green);display:flex;align-items:center;justify-content:center;flex:none;font-size:14px}
+.prof{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:#fff;border:3px solid #fff;border-radius:20px;padding:12px;color:var(--ink)}
+.prof.on{border-color:var(--green)}
+.prof img{width:54px;flex:none}
+.answer{min-height:72px;background:#fff;border-radius:18px;border:3px dashed var(--line);padding:10px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.answer.ok{border:3px solid var(--green);background:#F3FAF6}.answer.bad{border:3px solid var(--red);background:#FFF5F4}
+.bank{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.tile{min-height:48px;padding:8px 16px;border-radius:14px;border:2px solid var(--line);border-bottom-width:5px;background:#fff;font-family:'Baloo 2',sans-serif;font-weight:800;font-size:21px;color:var(--ink)}
+.tile.used{visibility:hidden}
+.sbars{display:flex;gap:5px;align-items:flex-end}
+.sbar{display:flex;flex-direction:column;align-items:center;gap:4px;height:84px;justify-content:flex-end}
+.sbar i{display:block;width:14px;border-radius:6px;background:var(--line)}
+.sbar b{font-size:11px;color:var(--mute)}
+.cta,.ctabar{position:fixed;left:50%;transform:translateX(-50%);width:calc(min(480px, 100vw) - 36px);bottom:calc(14px + env(safe-area-inset-bottom));z-index:5;margin:0}
+.cta{box-shadow:0 0 0 10px var(--bg)}
+body.tabs-on .cta,body.tabs-on .ctabar{bottom:calc(86px + env(safe-area-inset-bottom))}
+.chatlog{display:flex;flex-direction:column;gap:10px}
+.msg{display:flex;gap:8px;align-items:flex-start;max-width:88%;padding:10px 14px;border-radius:20px;animation:drop .35s ease-out}
+.msg.them{background:#fff;align-self:flex-start;border-bottom-left-radius:6px}
+.msg.you{background:var(--green);align-self:flex-end;border-bottom-right-radius:6px}
+.msg .x{width:36px;height:36px;flex:none;border:2px solid var(--line)}
+.ucard{background:#fff;border-radius:24px;padding:16px;display:flex;flex-direction:column;gap:10px}
+.ucard.ulocked{opacity:.6}
+.steps2{display:flex;flex-direction:column;position:relative;margin-top:4px}
+.steps2:before{content:'';position:absolute;left:19px;top:22px;bottom:22px;width:3px;background:var(--line);border-radius:3px}
+.step{display:flex;align-items:center;gap:12px;padding:8px 0;position:relative}
+.sdot{width:40px;height:40px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;position:relative;z-index:1;font-family:'Baloo 2',sans-serif;font-size:18px}
+.step.done .sdot{background:var(--green);color:#fff}
+.step.now{background:#FFF7DD;border-radius:16px;margin:2px -8px;padding:10px 8px}
+.step.now .sdot{background:var(--yellow);color:#3B2314;box-shadow:0 0 0 4px #FFF7DD}
+.step.wait .sdot{background:#fff;color:var(--rust);border:3px solid var(--orange)}
+.step.locked .sdot{background:#EDF1EE;color:#9AA9A1}
+.step.locked .stitle{color:var(--mute)}
+.stitle{font-weight:900;font-size:16px}
+.ctabar{display:flex;flex-direction:column;gap:10px;background:var(--bg);box-shadow:0 0 0 10px var(--bg)}
+.plan{position:relative;display:flex;align-items:center;gap:12px;width:100%;background:#fff;border:3px solid var(--line);border-radius:20px;padding:16px;color:var(--ink)}
+.plan.on{border-color:var(--green);background:var(--mint)}
+.badge{position:absolute;top:-11px;right:14px;background:var(--orange);color:#fff;font-weight:900;font-size:11px;letter-spacing:.5px;border-radius:999px;padding:3px 10px}
+.tick{width:26px;height:26px;border-radius:50%;background:var(--green);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:900;flex:none}
+.linkbtn{background:none;border:0;color:var(--mute);font-weight:800;text-decoration:underline;font-size:13px;padding:4px}
+.gate{position:fixed;inset:0;z-index:9;background:rgba(23,59,46,.55);display:flex;align-items:center;justify-content:center;padding:18px}
+.toast{position:fixed;left:50%;bottom:88px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:999px;font-weight:800;font-size:14px;z-index:5}
+</style>
+<main id="app" aria-live="polite"><p class="mute">Loading Bagha…</p></main>
+<nav id="tabs" aria-label="Main"><div>
+<button data-act="tab" data-v="home" id="t-home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z" fill="currentColor"/></svg>Bagha</button>
+<button data-act="tab" data-v="path" id="t-path"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="18" r="2.5" fill="currentColor"/><circle cx="18" cy="12" r="2.5" fill="currentColor"/><circle cx="8" cy="5" r="2.5" fill="currentColor"/><path d="M8 17c6-1 9-2 9-4M16 10c-3-2-6-2-7-3" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>Path</button>
+<button data-act="tab" data-v="ask" id="t-ask"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v8a2.5 2.5 0 0 1-2.5 2.5H10l-4.5 4v-4h0A2.5 2.5 0 0 1 4 13.5z" fill="currentColor"/><path d="M10 7.6a2.1 2.1 0 1 1 3 1.9c-.6.3-1 .8-1 1.5v.3" stroke="#fff" stroke-width="1.8" fill="none" stroke-linecap="round"/><circle cx="12" cy="13.3" r="1" fill="#fff"/></svg>Ask</button>
+<button data-act="tab" data-v="studio" id="t-studio" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="12" rx="3" fill="currentColor"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>Studio</button>
+<button data-act="tab" data-v="league" id="t-league"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v4a5 5 0 0 1-10 0zM7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4M12 13v4M8 20h8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>League</button>
+<button data-act="tab" data-v="test" id="t-test"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 9v4l3 2M9 2h6" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>Demo</button>
+</div></nav>
+<script>
+{
+const IMG = n => 'img/' + n + '.webp';
+// Bagha's animated clips, by mood, shown inside the circle.
+const VID = {happy:'happy', ready:'happy', waiting:'happy', cute:'happy', sad:'sad', tears:'crying', back:'welcome', sleepy:'sleeping', cheer:'celebrate', talk:'talking'};
+const bagha = (pool, alt, size) => {
+  const v = VID[pool]; if (!v) return `<div class="pet" style="width:${size}px;height:${size}px"><img src="${IMG(pick(pool))}" alt="${alt}" style="width:${Math.round(size * .82)}px"></div>`;
+  const media = `<video src="vid/${v}.mp4" poster="vid/${v}.jpg" autoplay muted playsinline ${v === 'welcome' ? '' : 'loop'} preload="auto" aria-label="${alt}"></video>`;
+  return `<div class="pet vpet" style="width:${size}px;height:${size}px">${media}</div>`;
+};
+// Several expressions per situation, so Bagha looks different each time he appears.
+const POOLS = {
+  talk:['talk','t_talk1','t_talk2','t_talk4','t_talk5'],
+  happy:['happy','p_smile1','p_smile2','cute','ready'],
+  ready:['ready','cute','p_smile2'],
+  waiting:['waiting','w_wait2','p_smile1'],
+  cheer:['cheer','c_squint'],
+  sad:['sad'], tears:['tears'], back:['back'], sleepy:['sleepy']
+};
+let seed = Math.floor(Math.random() * 1000);
+const pick = (pool, n) => { const p = POOLS[pool] || [pool]; return p[(seed + (n || 0)) % p.length]; };
+const face = '<span style="width:34px;height:34px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;flex:none"><img src="img/face.webp" alt="" style="width:31px;height:31px"></span>';
+const wave = '<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" style="flex:none"><path d="M4 9v6h4l5 4V5L8 9zM16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const hearBtn = (id, label, slow, cls) => `<button class="btn ${cls || ''}" data-act="${slow ? 'slow' : 'play'}" data-v="${id}">${face}${wave}<span>${label}</span></button>`;
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+// Draft phrases from the lesson plan. Spellings are drafts for a native speaker to check in Studio.
+const PH = {
+  // children
+  k1:{track:'kids', en:'Hi! What’s new?', when:'Greeting anyone', rom:'Kita khobor?'},
+  k2:{track:'kids', en:'All good!', when:'Replying to a greeting', rom:'Khobor bála'},
+  k3:{track:'kids', en:'How are you?', when:'Asking an elder', rom:'Bála asoin ni?'},
+  k4:{track:'kids', en:"I'm fine", when:'Answering how you are', rom:'Ami bála asi'},
+  k5:{track:'kids', en:"What's your name?", when:'Asking a friend', rom:'Tumar nam kita?'},
+  k6:{track:'kids', en:'My name is…', when:'Saying your name', rom:'Amar nam…'},
+  k7:{track:'kids', en:'Goodbye (I’m off now)', when:'Leaving', rom:'Zayram gi'},
+  k8:{track:'kids', en:'Yes (politely)', when:'Answering a grown-up', rom:'Ji'},
+  k9:{track:'kids', en:'This is my Nani', when:'Showing someone your family', rom:'Ita amar Nani'},
+  k10:{track:'kids', en:'This is my brother', when:'Showing someone your family', rom:'Ita amar bai'},
+  k11:{track:'kids', en:'Big sister', when:'Talking to your older sister', rom:'Afa'},
+  k12:{track:'kids', en:'Dad’s mum', when:'Talking to your granny', rom:'Dadi'},
+  k13:{track:'kids', en:'Rice', when:'At dinner', rom:'Bat'},
+  k14:{track:'kids', en:'Water', when:'When you’re thirsty', rom:'Fani'},
+  k15:{track:'kids', en:"I'm hungry", when:'Before dinner', rom:'Amar bok lagse'},
+  k16:{track:'kids', en:'Really tasty!', when:'Saying thank you for food', rom:'Khub mojja'},
+  k17:{track:'kids', en:"I'm going to sleep", when:'At bedtime', rom:'Ami gum zairam'},
+  k18:{track:'kids', en:'I love you', when:'Hugging your family', rom:'Ami tumare bala fai'},
+  k19:{track:'kids', en:'Come here', when:'Calling someone over', rom:'Ao'},
+  k20:{track:'kids', en:'Sit down', when:'Giving someone a seat', rom:'Bo'},
+  // grown-ups
+  a1:{track:'adults', en:'How are you? (respectful)', when:'Asking an elder or in-law', rom:'Bála asoin ni?'},
+  a2:{track:'adults', en:'What is your name? (respectful)', when:'Meeting an elder', rom:'Afnar nam kita?'},
+  a4:{track:'adults', en:'Father-in-law', when:'Talking about your in-laws', rom:'Xoxur'},
+  a5:{track:'adults', en:'Mother-in-law', when:'Talking about your in-laws', rom:'Xoṛi'},
+  a6:{track:'adults', en:"I can't speak Sylheti very well", when:'Being honest while learning', rom:'Ami bala kori Sylheti mattam fari na'},
+  a7:{track:'adults', en:'Please speak a bit slowly', when:'On the phone to Nani', rom:'Thura aste khoin'},
+  a8:{track:'adults', en:"I don't understand", when:'When it all goes too fast', rom:'Ami bujsi na'},
+  a9:{track:'adults', en:'Have you eaten? (respectful)', when:'The classic greeting at any visit', rom:'Bat khaisoin ni?'},
+  a10:{track:'adults', en:"Yes, I've eaten", when:'Answering an aunty', rom:'Ji, khaisi'},
+  a11:{track:'adults', en:"It's really tasty", when:'Praising the cook', rom:'Khub mojja óise'},
+  a12:{track:'adults', en:"No more, I'm full!", when:'When the plate keeps getting refilled', rom:'Ar lagto na, fet bóri gese'},
+  a14:{track:'adults', en:'What did you say?', when:'When you missed a word', rom:'Afne kita khoila?'},
+  a15:{track:'adults', en:'I speak a little Sylheti', when:'Surprising people', rom:'Ami ektu ektu Sylheti mati'},
+  a16:{track:'adults', en:'I understand', when:'Showing you followed', rom:'Ami bujsi'},
+  a17:{track:'adults', en:'Where is your family from?', when:'Getting to know someone', rom:'Afnar bari khoi?'},
+  a19:{track:'adults', en:'My wife', when:'Introducing your wife', rom:'Amar bou'},
+  // added from the SOAS-checked word list, Dec 2026 (spellings not yet checked by the family)
+  k21:{track:'kids', en:"I'm happy", when:"When you're smiling", rom:"Ami khushi"},
+  k22:{track:'kids', en:"I'm sad", when:"When something goes wrong", rom:"Ami bezar"},
+  k23:{track:'kids', en:"I'm tired", when:"After a long day", rom:"Ami hoiran"},
+  k24:{track:'kids', en:"I'm angry", when:"When you're cross", rom:"Ami gusa"},
+  k25:{track:'kids', en:"I'm thirsty", when:"Asking for a drink", rom:"Amar fanir fiase dorse"},
+  k26:{track:'kids', en:"I'm sleepy", when:"Before bed", rom:"Amar gum aise"},
+  k27:{track:'kids', en:"I'm cold", when:"When it's chilly", rom:"Amar thanda lager"},
+  k28:{track:'kids', en:"I'm poorly", when:"When you don't feel well", rom:"Ami bemar"},
+  k29:{track:'kids', en:"Red", when:"Naming colours", rom:"Lal"},
+  k30:{track:'kids', en:"Blue", when:"Naming colours", rom:"Nilua"},
+  k31:{track:'kids', en:"Green", when:"Naming colours", rom:"Khosua"},
+  k32:{track:'kids', en:"Yellow", when:"Naming colours", rom:"Oilda"},
+  k33:{track:'kids', en:"Cat", when:"Pointing at animals", rom:"Bilai"},
+  k34:{track:'kids', en:"Dog", when:"Pointing at animals", rom:"Kutta"},
+  k35:{track:'kids', en:"Bird", when:"Pointing at animals", rom:"Faki"},
+  k36:{track:'kids', en:"Elephant", when:"Pointing at animals", rom:"Atti"},
+  k37:{track:'kids', en:"One", when:"Counting", rom:"Ek"},
+  k38:{track:'kids', en:"Two", when:"Counting", rom:"Dui"},
+  k39:{track:'kids', en:"Three", when:"Counting", rom:"Tin"},
+  k40:{track:'kids', en:"Four", when:"Counting", rom:"Sair"},
+  k41:{track:'kids', en:"Five", when:"Counting", rom:"Fas"},
+  k42:{track:'kids', en:"Six", when:"Counting", rom:"Soe"},
+  k43:{track:'kids', en:"Seven", when:"Counting", rom:"Shat"},
+  k44:{track:'kids', en:"Ten", when:"Counting", rom:"Dosh"},
+  k45:{track:'kids', en:"Wake up!", when:"In the morning", rom:"Uto!"},
+  k46:{track:'kids', en:"Brush your teeth", when:"Getting ready", rom:"Dat goshao"},
+  k47:{track:'kids', en:"Wash your face", when:"Getting ready", rom:"Muk dou"},
+  k48:{track:'kids', en:"Eat up!", when:"At breakfast", rom:"Khao"},
+  k49:{track:'kids', en:"What is this?", when:"Pointing at something", rom:"Ita kita?"},
+  k50:{track:'kids', en:"This is my book", when:"Showing your things", rom:"Ita amar boi"},
+  k51:{track:'kids', en:"Look!", when:"Showing someone", rom:"Dekho!"},
+  k52:{track:'kids', en:"Give it to me", when:"Asking for something", rom:"Amare deo"},
+  a20:{track:'adults', en:"Where are you from? (respectful)", when:"Meeting an elder", rom:"Afne kunanor taki aisoin?"},
+  a21:{track:'adults', en:"Where do you live? (respectful)", when:"Getting to know someone", rom:"Afne kunano thakoin?"},
+  a22:{track:'adults', en:"I'm from England", when:"Talking about yourself", rom:"Ami England taki aisi"},
+  a23:{track:'adults', en:"I live in London", when:"Talking about yourself", rom:"Ami London thaki"},
+  a24:{track:'adults', en:"What work do you do? (respectful)", when:"Making conversation", rom:"Afne kita kam koroin?"},
+  a25:{track:'adults', en:"I work", when:"Talking about your job", rom:"Ami kam kori"},
+  a26:{track:'adults', en:"Teacher", when:"Talking about jobs", rom:"Mastor"},
+  a27:{track:'adults', en:"Doctor", when:"Talking about jobs", rom:"Daktor"},
+  a28:{track:'adults', en:"How are you feeling?", when:"Checking on someone", rom:"Tumar kila lagse?"},
+  a29:{track:'adults', en:"I'm very happy", when:"Sharing good news", rom:"Ami zoto khushi"},
+  a30:{track:'adults', en:"I'm tired", when:"After a long day", rom:"Ami hoiran"},
+  a31:{track:'adults', en:"I'm not well", when:"When you're ill", rom:"Ami bemar"},
+  a32:{track:'adults', en:"Parents", when:"Talking about family", rom:"Ma-baf"},
+  a33:{track:'adults', en:"Husband", when:"Talking about family", rom:"Zamai"},
+  a34:{track:'adults', en:"Son / daughter", when:"Talking about your children", rom:"Fua / Furi"},
+  a35:{track:'adults', en:"Children", when:"Talking about your children", rom:"Fua-furi"},
+  a36:{track:'adults', en:"Mum's brother", when:"Naming your uncles", rom:"Mama"},
+  a37:{track:'adults', en:"Dad's brother", when:"Naming your uncles", rom:"Sasa"},
+  a38:{track:'adults', en:"Mum's sister", when:"Naming your aunties", rom:"Moe"},
+  a39:{track:'adults', en:"Dad's sister", when:"Naming your aunties", rom:"Fufu"},
+  a40:{track:'adults', en:"Today", when:"Talking about plans", rom:"Aiz"},
+  a41:{track:'adults', en:"Yesterday", when:"Talking about plans", rom:"Goto khail"},
+  a42:{track:'adults', en:"Tomorrow", when:"Talking about plans", rom:"Agami khail"},
+  a43:{track:'adults', en:"Morning", when:"Talking about plans", rom:"Bian"},
+  a44:{track:'adults', en:"I want to learn Sylheti", when:"Telling the family", rom:"Ami Sylheti hikhtam sai"},
+  a45:{track:'adults', en:"Can you teach me Sylheti?", when:"Asking for help", rom:"Tumi amare Sylheti hikaitae farbae ni?"},
+  a46:{track:'adults', en:"I like it", when:"Being positive", rom:"Amar bala lage"},
+  a47:{track:'adults', en:"I know", when:"Showing you understood", rom:"Ami zani"},
+  a48:{track:'adults', en:"What is this?", when:"Pointing at something", rom:"Ita kita?"},
+  a49:{track:'adults', en:"How much?", when:"At the shops", rom:"Koto?"},
+  a50:{track:'adults', en:"Where?", when:"Finding your way", rom:"Khoi?"},
+  a51:{track:'adults', en:"Why?", when:"Asking more", rom:"Kene?"},
+  k53:{track:'kids', en:"Stand up!", when:"Playing Simon says", rom:"Ubao"},
+  k54:{track:'kids', en:"Sit down!", when:"Playing Simon says", rom:"Boi thako"},
+  k55:{track:'kids', en:"Walk!", when:"Playing Simon says", rom:"Ato"},
+  k56:{track:'kids', en:"Turn around!", when:"Playing Simon says", rom:"Gurao"},
+  k57:{track:'kids', en:"Speak!", when:"Playing Simon says", rom:"Mato"},
+  k58:{track:'kids', en:"Write!", when:"At homework time", rom:"Lekho"},
+  k59:{track:'kids', en:"Sleep!", when:"At bedtime", rom:"Gumao"},
+  k60:{track:'kids', en:"Touch your head!", when:"Playing Simon says", rom:"Mata so"},
+  k61:{track:'kids', en:"Bag", when:"Packing for school", rom:"Beg"},
+  k62:{track:'kids', en:"Book", when:"Packing for school", rom:"Boi"},
+  k63:{track:'kids', en:"Pen", when:"Packing for school", rom:"Kholom"},
+  k64:{track:'kids', en:"Paper", when:"Packing for school", rom:"Khagoz"},
+  k65:{track:'kids', en:"Hat", when:"Getting ready to go out", rom:"Toki"},
+  k66:{track:'kids', en:"Jumper", when:"When it's cold", rom:"Gonji"},
+  k67:{track:'kids', en:"Scarf", when:"When it's cold", rom:"Unna"},
+  k68:{track:'kids', en:"Glasses", when:"Finding Nani's glasses", rom:"Shoshma"},
+  k69:{track:'kids', en:"Key", when:"Locking the door", rom:"Sabi"},
+  k70:{track:'kids', en:"Bottle", when:"Getting a drink", rom:"Butol"},
+  k71:{track:'kids', en:"Table", when:"At dinner", rom:"Tebil"},
+  k72:{track:'kids', en:"Watch", when:"Telling the time", rom:"Gori"},
+  k73:{track:'kids', en:"Whose is this?", when:"Finding the owner", rom:"Ita khar?"},
+  k74:{track:'kids', en:"It's mine", when:"Claiming your things", rom:"Ita amar"},
+  k75:{track:'kids', en:"It's yours", when:"Giving something back", rom:"Ita tumar"},
+  k76:{track:'kids', en:"Here you go!", when:"Handing something over", rom:"Doro!"},
+  k77:{track:'kids', en:"Orange", when:"Naming colours", rom:"Khomla"},
+  k78:{track:'kids', en:"Purple", when:"Naming colours", rom:"Beguni"},
+  k79:{track:'kids', en:"Pink", when:"Naming colours", rom:"Gulafi"},
+  k80:{track:'kids', en:"Brown", when:"Naming colours", rom:"Badami"},
+  k81:{track:'kids', en:"White", when:"Naming colours", rom:"Dola"},
+  k82:{track:'kids', en:"Black", when:"Naming colours (sounds like the word for auntie!)", rom:"Khala"},
+  k83:{track:'kids', en:"Grey", when:"Naming colours", rom:"Sai"},
+  k84:{track:'kids', en:"Colourful", when:"Describing a picture", rom:"Rongila"},
+  k85:{track:'kids', en:"Circle", when:"Naming shapes", rom:"Gul"},
+  k86:{track:'kids', en:"Square", when:"Naming shapes", rom:"Sair kuna"},
+  k87:{track:'kids', en:"Triangle", when:"Naming shapes", rom:"Tin kuna"},
+  k88:{track:'kids', en:"Star", when:"Looking at the sky", rom:"Tera"},
+  k89:{track:'kids', en:"What colour is this?", when:"Pointing at something", rom:"Ita kun rong?"},
+  k90:{track:'kids', en:"Heart", when:"Naming shapes", rom:"Dil"},
+  k91:{track:'kids', en:"Moon", when:"Looking at the sky", rom:"Sand"},
+  k92:{track:'kids', en:"A red circle", when:"Describing a shape", rom:"Lal gul"},
+  k93:{track:'kids', en:"Monkey", when:"At the zoo", rom:"Bandor"},
+  k94:{track:'kids', en:"Squirrel", when:"In the park", rom:"Khota"},
+  k95:{track:'kids', en:"Turtle", when:"At the zoo", rom:"Khatua"},
+  k96:{track:'kids', en:"Rhino", when:"At the zoo", rom:"Gondar"},
+  k97:{track:'kids', en:"Hen", when:"On the farm", rom:"Murgi"},
+  k98:{track:'kids', en:"Rooster", when:"Early in the morning", rom:"Murga"},
+  k99:{track:'kids', en:"Rat", when:"Spotting one!", rom:"Undur"},
+  k100:{track:'kids', en:"Snake", when:"Spotting one!", rom:"Haf"},
+  k101:{track:'kids', en:"Flying a kite", when:"On a windy day", rom:"Guddi urani"},
+  k102:{track:'kids', en:"Skipping", when:"In the playground", rom:"Dori fala"},
+  k103:{track:'kids', en:"Playing with dolls", when:"Playtime", rom:"Futul dia khelani"},
+  k104:{track:'kids', en:"Drawing", when:"Playtime", rom:"Sobi aka"},
+  k105:{track:'kids', en:"Watching TV", when:"After school", rom:"TV dekha"},
+  k106:{track:'kids', en:"Riding a bike", when:"In the park", rom:"Saikel salani"},
+  k107:{track:'kids', en:"Running", when:"In the park", rom:"Dora"},
+  k108:{track:'kids', en:"Reading books", when:"At bedtime", rom:"Boi fora"},
+  k109:{track:'kids', en:"I like football", when:"Talking about what you like", rom:"Amar football bala lage"},
+  k110:{track:'kids', en:"I like drawing", when:"Talking about what you like", rom:"Amar sobi aka bala lage"},
+  k111:{track:'kids', en:"Do you like chicken?", when:"At dinner", rom:"Tumi murgi khaitae bala fao ni?"},
+  k112:{track:'kids', en:"I can do it!", when:"Trying something new", rom:"Ami kora fari"},
+  k113:{track:'kids', en:"I washed my face", when:"In the morning", rom:"Ami muk doisilam"},
+  k114:{track:'kids', en:"I combed my hair", when:"In the morning", rom:"Ami sul asraisi"},
+  k115:{track:'kids', en:"I dried my hair", when:"After a bath", rom:"Ami sul hukaisi"},
+  k116:{track:'kids', en:"I made my bed", when:"Being helpful", rom:"Ami bisna thik korsi"},
+  k117:{track:'kids', en:"I'm going to school", when:"Leaving the house", rom:"Ami iskulo zairam"},
+  k118:{track:'kids', en:"I ate breakfast", when:"In the morning", rom:"Ami nasta khaisi"},
+  k119:{track:'kids', en:"I got dressed", when:"In the morning", rom:"Ami kafor finsi"},
+  k120:{track:'kids', en:"I'm ready!", when:"Before leaving", rom:"Ami tiyar"},
+  k121:{track:'kids', en:"Feed the dog", when:"Doing chores", rom:"Kuttare khani deo"},
+  k122:{track:'kids', en:"Sweep the room", when:"Doing chores", rom:"Ghor huro"},
+  k123:{track:'kids', en:"Water the plants", when:"Doing chores", rom:"Gas o fani deo"},
+  k124:{track:'kids', en:"Tidy up", when:"Doing chores", rom:"Saf koro"},
+  k125:{track:'kids', en:"Big brother (what you call him)", when:"Talking to your older brother", rom:"Baia"},
+  k126:{track:'kids', en:"Little sister", when:"Talking about your sister", rom:"Suto boin"},
+  k127:{track:'kids', en:"Big sister", when:"Talking about your sister", rom:"Boro boin"},
+  k128:{track:'kids', en:"Cousin (what you call him)", when:"Talking to your cousin", rom:"Baisab"},
+  k129:{track:'kids', en:"Mum", when:"Calling your mum", rom:"Amma"},
+  k130:{track:'kids', en:"Dad", when:"Calling your dad", rom:"Baba"},
+  k131:{track:'kids', en:"Mum, I love you", when:"Hugging your mum", rom:"Amma, ami tumare bala fai"},
+  k132:{track:'kids', en:"Dad, come here", when:"Calling your dad over", rom:"Baba, ao"},
+  a52:{track:'adults', en:"I work as a nurse", when:"Talking about your job", rom:"Ami shebikar kam kori"},
+  a53:{track:'adults', en:"I work in a warehouse", when:"Talking about your job", rom:"Ami gudamo kam kori"},
+  a54:{track:'adults', en:"She's a teacher", when:"Talking about someone's job", rom:"Tai mastorni"},
+  a55:{track:'adults', en:"He's a doctor", when:"Talking about someone's job", rom:"He daktor"},
+  a56:{track:'adults', en:"Doctor (woman)", when:"At the hospital", rom:"Daktorni"},
+  a57:{track:'adults', en:"Nurse", when:"At the hospital", rom:"Shebika"},
+  a58:{track:'adults', en:"Pharmacist", when:"At the chemist", rom:"Kompaundar"},
+  a59:{track:'adults', en:"Midwife", when:"Talking about babies", rom:"Donni beti"},
+  a60:{track:'adults', en:"Police officer", when:"Out and about", rom:"Fulish ofisar"},
+  a61:{track:'adults', en:"Postman", when:"At the door", rom:"Fion"},
+  a62:{track:'adults', en:"Bus driver", when:"Out and about", rom:"Bas salok"},
+  a63:{track:'adults', en:"Taxi driver", when:"Out and about", rom:"Teksi salok"},
+  a64:{track:'adults', en:"Builder", when:"Home repairs", rom:"Tikadar"},
+  a65:{track:'adults', en:"Mechanic", when:"Car trouble", rom:"Meramot-kari"},
+  a66:{track:'adults', en:"Tailor", when:"Getting clothes made", rom:"Dorzi"},
+  a67:{track:'adults', en:"Shopkeeper", when:"At the shops", rom:"Dokandar"},
+  a68:{track:'adults', en:"Chef", when:"Talking about jobs", rom:"Baburshi"},
+  a69:{track:'adults', en:"Fisherman", when:"Talking about jobs", rom:"Maimal"},
+  a70:{track:'adults', en:"Student (boy)", when:"Talking about studies", rom:"Satro"},
+  a71:{track:'adults', en:"Student (girl)", when:"Talking about studies", rom:"Satri"},
+  a72:{track:'adults', en:"Where do you work? (respectful)", when:"Making conversation", rom:"Afne khoi kam koroin?"},
+  a73:{track:'adults', en:"What do you do? (to a friend)", when:"Making conversation", rom:"Tumi kita kam koro?"},
+  a74:{track:'adults', en:"He works", when:"Talking about someone", rom:"He kam kore"},
+  a75:{track:'adults', en:"I don't work", when:"Talking about yourself", rom:"Ami kam kori na"},
+  a76:{track:'adults', en:"Nephew (brother's son, said by a man)", when:"Talking about family", rom:"Batiza"},
+  a77:{track:'adults', en:"Niece (brother's daughter, said by a man)", when:"Talking about family", rom:"Batizi"},
+  a78:{track:'adults', en:"Nephew (sister's son, said by a man)", when:"Talking about family", rom:"Bagna"},
+  a79:{track:'adults', en:"Niece (sister's daughter, said by a man)", when:"Talking about family", rom:"Bagni"},
+  a80:{track:'adults', en:"Cousin (mum's sister's son)", when:"Explaining who's who", rom:"Moer goro bai"},
+  a81:{track:'adults', en:"Cousin (dad's brother's son)", when:"Explaining who's who", rom:"Sasar goro bai"},
+  a82:{track:'adults', en:"Cousin (what you call him)", when:"Greeting a cousin", rom:"Baisab"},
+  a83:{track:'adults', en:"Brothers and sisters", when:"Talking about siblings", rom:"Bai-boin"},
+  a84:{track:'adults', en:"Mum's brother's wife", when:"Naming your aunties", rom:"Mami"},
+  a85:{track:'adults', en:"Dad's brother's wife", when:"Naming your aunties", rom:"Sasi"},
+  a86:{track:'adults', en:"Dad's sister's husband", when:"Naming your uncles", rom:"Fufa"},
+  a87:{track:'adults', en:"Mum's sister's husband", when:"Naming your uncles", rom:"Khalu"},
+  a88:{track:'adults', en:"Who is this?", when:"At a family gathering", rom:"Ita ke?"},
+  a89:{track:'adults', en:"This is my husband", when:"Introducing your husband", rom:"Ita amar zamai"},
+  a90:{track:'adults', en:"This is my daughter", when:"Introducing your daughter", rom:"Ita amar furi"},
+  a91:{track:'adults', en:"These are my children", when:"Introducing your children", rom:"Ita amar fua-furi"},
+  a92:{track:'adults', en:"I like cooking", when:"Talking about hobbies", rom:"Amar randa bala lage"},
+  a93:{track:'adults', en:"I don't like it", when:"Being honest", rom:"Amar bala lage na"},
+  a94:{track:'adults', en:"Do you like it?", when:"Asking someone", rom:"Tumar bala lage ni?"},
+  a95:{track:'adults', en:"I really love it", when:"Being enthusiastic", rom:"Amar khub bala lage"},
+  a96:{track:'adults', en:"I can do it", when:"Being confident", rom:"Ami kora fari"},
+  a97:{track:'adults', en:"I can't", when:"Being honest", rom:"Ami fari na"},
+  a98:{track:'adults', en:"Can you help me? (respectful)", when:"Asking an elder for help", rom:"Afne amare sahajjo korta faroin ni?"},
+  a99:{track:'adults', en:"I can speak a little", when:"Talking about your Sylheti", rom:"Ami ektu mata fari"},
+  a100:{track:'adults', en:"I want to do it", when:"Saying what you want", rom:"Ami kortam sai"},
+  a101:{track:'adults', en:"I want tea", when:"At someone's house", rom:"Ami sa khaitam sai"},
+  a102:{track:'adults', en:"What do you want?", when:"Offering something", rom:"Tumi kita sao?"},
+  a103:{track:'adults', en:"I don't want it", when:"Saying no politely", rom:"Ami sai na"},
+  a104:{track:'adults', en:"I know how to cook", when:"Showing off a little", rom:"Ami randa zani"},
+  a105:{track:'adults', en:"I don't know", when:"When you're not sure", rom:"Ami zani na"},
+  a106:{track:'adults', en:"Do you know?", when:"Asking someone", rom:"Tumi zano ni?"},
+  a107:{track:'adults', en:"Teach me", when:"Asking to learn", rom:"Amare hikao"},
+  a108:{track:'adults', en:"I went to work", when:"Talking about yesterday", rom:"Ami kame gesilam"},
+  a109:{track:'adults', en:"I ate dinner", when:"Talking about yesterday", rom:"Ami raitkur khani khaisilam"},
+  a110:{track:'adults', en:"I slept well", when:"In the morning", rom:"Ami bala gumaisilam"},
+  a111:{track:'adults', en:"I went home", when:"Talking about yesterday", rom:"Ami barit gesilam"},
+  a112:{track:'adults', en:"I'll do it tomorrow", when:"Making plans", rom:"Agami khail kormu"},
+  a113:{track:'adults', en:"I'll come tomorrow", when:"Making plans", rom:"Agami khail aimu"},
+  a114:{track:'adults', en:"I'll call you", when:"Before hanging up", rom:"Ami tumare fon dimu"},
+  a115:{track:'adults', en:"See you tomorrow", when:"Saying goodbye", rom:"Agami khail dekha oibo"},
+  a116:{track:'adults', en:"Midday", when:"Talking about time", rom:"Madan"},
+  a117:{track:'adults', en:"Evening", when:"Talking about time", rom:"Hainja"},
+  a118:{track:'adults', en:"Night", when:"Talking about time", rom:"Rait"},
+  a119:{track:'adults', en:"Breakfast", when:"In the morning", rom:"Nasta"},
+  a120:{track:'adults', en:"House", when:"Talking about home", rom:"Bari"},
+  a121:{track:'adults', en:"Kitchen", when:"Talking about home", rom:"Pakghor"},
+  a122:{track:'adults', en:"Garden", when:"Talking about home", rom:"Bagan"},
+  a123:{track:'adults', en:"Come home", when:"Calling someone home", rom:"Barit ao"},
+  a124:{track:'adults', en:"Wash the dishes", when:"Doing chores", rom:"Basan dou"},
+  a125:{track:'adults', en:"Clean the room", when:"Doing chores", rom:"Ghor saf koro"},
+  a126:{track:'adults', en:"Fold the clothes", when:"Doing chores", rom:"Kafor forti koro"},
+  a127:{track:'adults', en:"Cut the grass", when:"Doing chores", rom:"Gas kato"},
+  a128:{track:'adults', en:"Cooking", when:"Talking about hobbies", rom:"Randa"},
+  a129:{track:'adults', en:"Gardening", when:"Talking about hobbies", rom:"Bagano kam kora"},
+  a130:{track:'adults', en:"Walking", when:"Talking about hobbies", rom:"Ata"},
+  a131:{track:'adults', en:"Talking on the phone", when:"Talking about hobbies", rom:"Fon mata"},
+};
+// The learning path. Each unit ends with a conversation that uses the phrases just learned.
+// In a conversation, 'them' lines are heard, 'you' lines are answered by picking the right reply.
+const chat = (t, who, lines) => ({t, kind:'chat', who, lines, ids:[...new Set(lines.map(l => l[1]))]});
+const UNITS = {
+  kids:[
+    {t:'Hello!', items:[{t:'Saying hello', ids:['k1','k2','k3','k4']}, {t:'Little chats', ids:['k5','k6','k7','k8']}]},
+    {t:'My family', items:[{t:'My family', ids:['k9','k10','k11','k12']}, {t:'Dinner time', ids:['k13','k14','k15','k16']}]},
+    {t:'Home', items:[{t:'Bedtime', ids:['k17','k18','k19','k20']}]},
+    {t: "Feelings", items: [{t: "How I feel", ids: ["k21", "k22", "k23", "k24"]}, {t: "Hungry and sleepy", ids: ["k25", "k26", "k27", "k28"]}]},
+    {t: "Things around me", items: [{t: "Colours", ids: ["k29", "k30", "k31", "k32"]}, {t: "Animals", ids: ["k33", "k34", "k35", "k36"]}, {t: "Counting to four", ids: ["k37", "k38", "k39", "k40"]}, {t: "More numbers", ids: ["k41", "k42", "k43", "k44"]}]},
+    {t: "My day", items: [{t: "Good morning", ids: ["k45", "k46", "k47", "k48"]}, {t: "What's this?", ids: ["k49", "k50", "k51", "k52"]}]},
+    {t: "Simon says", items: [{t: "Stand up, sit down", ids: ["k53", "k54", "k55", "k56"]}, {t: "Bagha says…", ids: ["k57", "k58", "k59", "k60"]}]},
+    {t: "My things", items: [{t: "In my bag", ids: ["k61", "k62", "k63", "k64"]}, {t: "Getting dressed", ids: ["k65", "k66", "k67", "k68"]}, {t: "Around the house", ids: ["k69", "k70", "k71", "k72"]}, {t: "Whose is it?", ids: ["k73", "k74", "k75", "k76"]}]},
+    {t: "Colours and shapes", items: [{t: "More colours", ids: ["k77", "k78", "k79", "k80"]}, {t: "Black and white", ids: ["k81", "k82", "k83", "k84"]}, {t: "Shapes", ids: ["k85", "k86", "k87", "k88"]}, {t: "What colour?", ids: ["k89", "k90", "k91", "k92"]}]},
+    {t: "Animals", items: [{t: "At the zoo", ids: ["k93", "k94", "k95", "k96"]}, {t: "On the farm", ids: ["k97", "k98", "k99", "k100"]}]},
+    {t: "Playtime", items: [{t: "Let's play", ids: ["k101", "k102", "k103", "k104"]}, {t: "Fun and games", ids: ["k105", "k106", "k107", "k108"]}, {t: "I like it!", ids: ["k109", "k110", "k111", "k112"]}]},
+    {t: "Busy days", items: [{t: "Getting ready", ids: ["k113", "k114", "k115", "k116"]}, {t: "Off to school", ids: ["k117", "k118", "k119", "k120"]}, {t: "Helping at home", ids: ["k121", "k122", "k123", "k124"]}]},
+    {t: "Family names", items: [{t: "Brothers and sisters", ids: ["k125", "k126", "k127", "k128"]}, {t: "Mum and dad", ids: ["k129", "k130", "k131", "k132"]}]}
+  ],
+  adults:[
+    {t:'Meeting the family', items:[{t:'Meeting the in-laws', ids:['a1','a2','a4','a5']}, {t:'Keeping up on the phone', ids:['a6','a7','a8','a14']}]},
+    {t:'Food and family', items:[{t:'At the dinner table', ids:['a9','a10','a11','a12']}, {t:'Chatting with family', ids:['a15','a16','a17','a19']}]},
+    {t: "Getting to know people", items: [{t: "Where are you from?", ids: ["a20", "a21", "a22", "a23"]}, {t: "Talking about work", ids: ["a24", "a25", "a26", "a27"]}]},
+    {t: "Feelings and family", items: [{t: "How are you feeling?", ids: ["a28", "a29", "a30", "a31"]}, {t: "Family words", ids: ["a32", "a33", "a34", "a35"]}, {t: "Aunts and uncles", ids: ["a36", "a37", "a38", "a39"]}]},
+    {t: "Everyday Sylheti", items: [{t: "Today and tomorrow", ids: ["a40", "a41", "a42", "a43"]}, {t: "Learning together", ids: ["a44", "a45", "a46", "a47"]}, {t: "Quick questions", ids: ["a48", "a49", "a50", "a51"]}]},
+    {t: "Jobs", items: [{t: "What I do", ids: ["a52", "a53", "a54", "a55"]}, {t: "At the hospital", ids: ["a56", "a57", "a58", "a59"]}, {t: "Around town", ids: ["a60", "a61", "a62", "a63"]}, {t: "Trades", ids: ["a64", "a65", "a66", "a67"]}, {t: "Food and study", ids: ["a68", "a69", "a70", "a71"]}, {t: "Talking about work", ids: ["a72", "a73", "a74", "a75"]}]},
+    {t: "The wider family", items: [{t: "Nephews and nieces", ids: ["a76", "a77", "a78", "a79"]}, {t: "Cousins", ids: ["a80", "a81", "a82", "a83"]}, {t: "Aunts and uncles by marriage", ids: ["a84", "a85", "a86", "a87"]}, {t: "Who's who?", ids: ["a88", "a89", "a90", "a91"]}]},
+    {t: "Likes and wants", items: [{t: "I like", ids: ["a92", "a93", "a94", "a95"]}, {t: "I can", ids: ["a96", "a97", "a98", "a99"]}, {t: "I want", ids: ["a100", "a101", "a102", "a103"]}, {t: "I know", ids: ["a104", "a105", "a106", "a107"]}]},
+    {t: "Everyday life", items: [{t: "Yesterday", ids: ["a108", "a109", "a110", "a111"]}, {t: "Tomorrow", ids: ["a112", "a113", "a114", "a115"]}, {t: "Times of day", ids: ["a116", "a117", "a118", "a119"]}, {t: "At home", ids: ["a120", "a121", "a122", "a123"]}, {t: "Chores", ids: ["a124", "a125", "a126", "a127"]}, {t: "Hobbies", ids: ["a128", "a129", "a130", "a131"]}]}
+  ]
+};
+// Recaps reuse phrases already learned, so they need no new recordings.
+// - Halfway recap in units with 4+ lessons; end-of-unit recap in units with 2+ lessons.
+// - Big recap after every 3 units: mixes those units, leaning on the oldest (spaced repetition, interleaving).
+// - Each recap prefers phrases no earlier recap has used, so recaps don't feel like repeats.
+for (const tr of ["kids", "adults"]) {
+  const units = UNITS[tr];
+  if (units.some(u => u.items.some(it => it.recap))) continue;
+  const used = new Set();
+  const pick = (lessons, n) => {
+    const out = [];
+    for (const allowUsed of [false, true]) for (let i = 0; out.length < n && i < 40; i++) {
+      const l = lessons[i % lessons.length], id = l.ids[Math.floor(i / lessons.length) % l.ids.length];
+      if (!out.includes(id) && (allowUsed || !used.has(id))) out.push(id);
+    }
+    out.forEach(id => used.add(id));
+    return out;
+  };
+  units.forEach((u, ui) => {
+    const ls = u.items.slice();
+    if (ls.length >= 4) {
+      const half = Math.ceil(ls.length / 2);
+      u.items.splice(half, 0, {t: u.t + ' halfway recap', ids: pick(ls.slice(0, half), 4), recap: true});
+      u.items.push({t: u.t + ' recap', ids: pick(ls.slice(half).concat(ls.slice(0, half)), 4), recap: true});
+    } else if (ls.length >= 2) {
+      u.items.push({t: u.t + ' recap', ids: pick(ls, 4), recap: true});
+    }
+    if ((ui + 1) % 3 === 0) {
+      const group = units.slice(ui - 2, ui + 1).map(x => x.items.filter(it => !it.recap));
+      // two from the oldest unit, one from each of the others
+      const ids = [...pick(group[0], 2), ...pick(group[1], 1), ...pick(group[2], 1)];
+      u.items.push({t: `Big recap: units ${ui - 1}–${ui + 1}`, ids, recap: true, big: true});
+    }
+  });
+}
+const LESSONS = {};
+for (const tr in UNITS) LESSONS[tr] = UNITS[tr].flatMap((u, ui) => u.items.map(it => Object.assign({unit: ui}, it)));
+// Extra words Ask Bagha knows, from the phrase catalogue. Drafts until the family checks them.
+const XB = [
+  ['Goodbye','Biday'],['No','Na'],['No, thank you (politely)','Ji na'],['Yes','Oy'],['Please','Doya kori'],['Thank you|thanks','Dhonnobad'],
+  ['See you later','Fore dekha oibo'],['What does this mean?','Itar mane kita?'],["I'm learning Sylheti",'Ami Sylheti hikram'],
+  ['Mum|mother|mummy','Amma'],['Dad|father|daddy','Baba'],["Mum's mum|grandma|nan",'Nani'],["Mum's dad|grandad",'Nana'],["Dad's dad",'Dada'],
+  ['Brother','Bai'],['Sister','Bon'],["Mum's brother|uncle",'Mama'],["Dad's sister|auntie",'Fufu'],['Baby','Bassa'],['I miss you','Tumare mone kori'],
+  ["I'm thirsty",'Amar fiyash lagse'],['Fish','Mas'],['Curry','Salon'],['Chicken','Murgi'],['Egg','Anda'],['Lentils|dal','Dal'],['Milk','Dud'],['Tea','Sa'],
+  ['Roti|bread','Ruti'],['Spicy|hot','Jal'],['How much is this?','Iktar dam koto?'],['Sleep well|good night','Bala kori gumao'],['Wake up','Uto!'],
+  ['Come and eat','Khaito ao'],['Wash your hands','Hat dou'],["Let's go",'Sol zai'],['Where is it?','Ita khoi?'],['Well done','Shabash!'],
+  ['One','Ek'],['Two','Dui'],['Three','Tin'],['Four','Sair'],['Five','Pas'],['Six','Soy'],['Seven','Hat'],['Eight','At'],['Nine','Noy'],['Ten','Dosh'],
+  ['What is this?','Ita kita?'],['Why?','Kene?'],['Who?','Ke?'],["I'm happy",'Ami khushi'],["I'm sad",'Amar mon kharap'],["I'm tired",'Ami thaki gesi'],
+  ['Stupid|idiot','Makhal', 'adults', 'checked']
+].map(([en, rom, only, st]) => ({en: en.split('|')[0], alts: en.split('|'), rom, only, draft: st !== 'checked'}));
+
+
+// ---------- saved progress (this phone) ----------
+const LS = 'bagha-v6';
+const fresh = () => ({id:'p' + Date.now().toString(36) + Math.floor(Math.random() * 1e4), name:'', age:'', track:'kids', lastDone:null, streak:0, best:0, happy:70, shields:1, done:[], scores:[], lessons:{kids:0, adults:0}});
+let ALL = {offset:0, active:null, profiles:[]};
+try {
+  const v = JSON.parse(localStorage.getItem(LS));
+  if (v && Array.isArray(v.profiles)) ALL = Object.assign(ALL, v, {profiles: v.profiles.map(p => Object.assign(fresh(), p))});
+} catch (e) {}
+let S = ALL.profiles.find(p => p.id === ALL.active) || ALL.profiles[0] || null;
+let DEMO = false; // onboarding demo (#onboarding, or when embedded in the flow page): sample answers, nothing saved
+const save = () => { if (DEMO) return; if (S) ALL.active = S.id; try { localStorage.setItem(LS, JSON.stringify(ALL)); } catch (e) {} };
+// Family pass: opening the app once with ?family in the link unlocks everything on that phone, for testing.
+try { if (/[?&#]family\b/i.test(location.search + location.hash) && ALL.premium !== 'family') { ALL.premium = 'family'; ALL.pwSeen = true; save(); } } catch (e) {}
+const COLORS = ['#F28C28', '#0B7A55', '#7A4FD0', '#D2366E', '#1F6FB2', '#8A6A00'];
+const colorOf = p => COLORS[Math.max(0, ALL.profiles.indexOf(p)) % COLORS.length];
+const avatar = (p, size) => `<span class="ava" style="width:${size}px;height:${size}px;font-size:${Math.round(size * .45)}px;background:${colorOf(p)}">${esc((p.name || '?').trim().charAt(0).toUpperCase())}</span>`;
+let OB = null; // onboarding answers while a learner is being added
+
+// ---------- recordings (shared storage when available) ----------
+const LREC = 'bagha-rec-v1';
+let REC = {}; let store = 'local'; let db = null;
+REC = {"a1": {"rom": "Afne bála asoin ni?", "audio": "audio/a1.mp3", "mime": "audio/mpeg"}, "a10": {"audio": "audio/a10.mp3", "mime": "audio/mpeg"}, "a11": {"audio": "audio/a11.mp3", "mime": "audio/mpeg"}, "a12": {"audio": "audio/a12.mp3", "mime": "audio/mpeg"}, "a14": {"audio": "audio/a14.mp3", "mime": "audio/mpeg"}, "a15": {"rom": "Ami ektu Sylheti mati", "audio": "audio/a15.mp3", "mime": "audio/mpeg"}, "a16": {"audio": "audio/a16.mp3", "mime": "audio/mpeg"}, "a17": {"audio": "audio/a17.mp3", "mime": "audio/mpeg"}, "a18": {"rom": "Amar bari"}, "a19": {"audio": "audio/a19.mp3", "mime": "audio/mpeg"}, "a2": {"audio": "audio/a2.mp3", "mime": "audio/mpeg"}, "a4": {"rom": "Hor", "audio": "audio/a4.mp3", "mime": "audio/mpeg"}, "a5": {"rom": "Hori", "audio": "audio/a5.mp3", "mime": "audio/mpeg"}, "a6": {"audio": "audio/a6.mp3", "mime": "audio/mpeg"}, "a7": {"audio": "audio/a7.mp3", "mime": "audio/mpeg"}, "a8": {"audio": "audio/a8.mp3", "mime": "audio/mpeg"}, "a9": {"audio": "audio/a9.mp3", "mime": "audio/mpeg"}, "k1": {"audio": "audio/k1.mp3", "mime": "audio/mpeg"}, "k10": {"audio": "audio/k10.mp3", "mime": "audio/mpeg"}, "k11": {"audio": "audio/k11.mp3", "mime": "audio/mpeg"}, "k12": {"audio": "audio/k12.mp3", "mime": "audio/mpeg"}, "k13": {"audio": "audio/k13.mp3", "mime": "audio/mpeg"}, "k14": {"audio": "audio/k14.mp3", "mime": "audio/mpeg"}, "k15": {"audio": "audio/k15.mp3", "mime": "audio/mpeg"}, "k16": {"audio": "audio/k16.mp3", "mime": "audio/mpeg"}, "k17": {"audio": "audio/k17.mp3", "mime": "audio/mpeg"}, "k18": {"rom": "Ami tumare bala boshi", "audio": "audio/k18.mp3", "mime": "audio/mpeg"}, "k19": {"rom": "Onor ao", "audio": "audio/k19.mp3", "mime": "audio/mpeg"}, "k2": {"rom": "Khoob bála", "audio": "audio/k2.mp3", "mime": "audio/mpeg"}, "k20": {"audio": "audio/k20.mp3", "mime": "audio/mpeg"}, "k3": {"audio": "audio/k3.mp3", "mime": "audio/mpeg"}, "k4": {"audio": "audio/k4.mp3", "mime": "audio/mpeg"}, "k5": {"audio": "audio/k5.mp3", "mime": "audio/mpeg"}, "k6": {"audio": "audio/k6.mp3", "mime": "audio/mpeg"}, "k7": {"audio": "audio/k7.mp3", "mime": "audio/mpeg"}, "k8": {"audio": "audio/k8.mp3", "mime": "audio/mpeg"}, "k9": {"audio": "audio/k9.mp3", "mime": "audio/mpeg"}}; // clips and spellings built into this website copy
+const recOf = id => REC[id] || {};
+const romOf = id => (recOf(id).rom || PH[id].rom);
+// In lessons, “…” becomes the learner's own name: “Amar nam Sam”.
+const withName = t => S && S.name ? t.replace(/\s*…/g, ' ' + S.name) : t;
+const sayOf = id => withName(romOf(id));
+const enOf = id => withName(PH[id].en);
+const hasAudio = id => !!recOf(id).audio;
+
+async function saveRec(id, patch) {
+  const v = Object.assign({}, recOf(id), patch, {at: Date.now()});
+  REC[id] = v;
+  if (db) { try { await db.doc('phrases/' + id).set(v); } catch (e) { toast('Could not save to shared storage'); } }
+  else { try { localStorage.setItem(LREC, JSON.stringify(REC)); } catch (e) { toast('This phone is out of storage space'); } }
+}
+
+// ---------- days and Bagha's mood ----------
+const realDay = () => { const d = new Date(); return Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5); };
+const today = () => realDay() + ALL.offset;
+const dayName = n => new Date(n * 864e5).toLocaleDateString('en-GB', {weekday:'long', day:'numeric', month:'long', timeZone:'UTC'});
+const dow = n => ['T','F','S','S','M','T','W'][((n % 7) + 7) % 7];
+
+function cur(P) {
+  const Q = P || S; const t = today();
+  const base = Q.lastDone != null ? Q.lastDone : (Q.startDay != null ? Q.startDay - 1 : null);
+  const gap = base == null ? null : t - base;
+  const missed = gap == null ? 0 : Math.max(0, gap - 1);
+  const happy = Math.max(5, Math.min(100, Q.happy - 15 * missed));
+  const streak = (gap === 0 || gap === 1 || (gap === 2 && Q.shields > 0)) ? Q.streak : 0;
+  return {t, gap, missed, happy, streak: Q.lastDone == null ? 0 : streak, doneToday: Q.lastDone === t};
+}
+function moodName(h) { return h < 25 ? 'Very sad' : h < 45 ? 'Sad' : h < 70 ? 'Okay' : h < 90 ? 'Happy' : 'Overjoyed'; }
+function moodColor(h) { return h < 25 ? '#8AA0B8' : h < 45 ? '#F28C28' : h < 70 ? '#FFC845' : '#2E8A62'; }
+function mood(c, P) {
+  const Q = P || S;
+  const hr = new Date().getHours(), night = hr >= 21 || hr < 6;
+  if (c.doneToday && night) return {img:'sleepy', t:'Shh, Bagha is asleep', m:'Lesson done. He’ll be up for tomorrow’s.'};
+  if (c.doneToday && c.happy >= 90) return {img:'cheer', t:'Bagha is over the moon!', m:'You learned today. Look at him go!'};
+  if (c.doneToday) return {img:'happy', t:'Bagha is happy', m:'Lesson done. See you tomorrow!'};
+  if (c.missed >= 4 || c.happy < 25) return {img:'tears', t:'Bagha is sad', m:'No lesson for ' + c.missed + ' days. A quick one will cheer him up.'};
+  if (c.missed >= 2 || c.happy < 45) return {img:'sad', t:'Bagha misses you', m:'He hasn’t seen you for ' + c.missed + ' days.'};
+  if (Q.lastDone == null && c.missed === 0) return {img:'ready', t:'Bagha is ready', m:'Do your first lesson to make him happy.'};
+  return {img:'waiting', t:'Bagha is waiting', m:'Today’s lesson will make him smile.'};
+}
+
+function complete() {
+  if (L.practice) { const c = cur(); S.scores.push({d: c.t, t: L.title, sc: L.score, of: L.qs, bonus: true}); save(); return {wasSad:false, usedShield:false, before:c.happy, after:c.happy}; }
+  const c = cur(); const wasSad = !c.doneToday && (c.happy < 45 || c.missed >= 2);
+  let usedShield = false; const before = c.happy;
+  if (c.doneToday) { S.happy = Math.min(100, c.happy + 5); }
+  else {
+    let st;
+    if (S.lastDone != null && c.gap === 1) st = S.streak + 1;
+    else if (S.lastDone != null && c.gap === 2 && S.shields > 0) { S.shields--; usedShield = true; st = S.streak + 1; }
+    else st = 1;
+    S.streak = st; S.best = Math.max(S.best, st);
+    if (st % 7 === 0) S.shields = Math.min(2, S.shields + 1);
+    S.happy = Math.min(100, c.happy + (wasSad ? 15 : 12));
+    S.lastDone = c.t; if (!S.done.includes(c.t)) S.done.push(c.t);
+  }
+  S.lessons[L.track] = (S.lessons[L.track] || 0) + (c.doneToday ? 0 : 1);
+  S.lastScore = L.score; S.lastQs = L.qs;
+  S.scores.push({d: c.t, t: L.title, sc: L.score, of: L.qs, bonus: c.doneToday}); // every day's score is kept
+  save();
+  return {wasSad, usedShield, before, after: cur().happy};
+}
+
+// ---------- audio ----------
+let player = null;
+function play(id, slow) {
+  const a = recOf(id).audio;
+  if (!a) { toast('No recording yet. Add one in Studio.'); return; }
+  try { if (player) player.pause(); player = new Audio(a); player.playbackRate = slow ? 0.7 : 1; player.play().catch(() => toast('Tap again to play')); } catch (e) { toast('This clip will not play here'); }
+}
+
+// ---------- views ----------
+let view = !S ? 'meet' : cur().doneToday ? 'home' : 'lock';
+let L = null; let lastResult = null; let leagueTab = 'family';
+const app = document.getElementById('app');
+const tabs = document.getElementById('tabs');
+
+function toast(msg) {
+  const t = document.createElement('div'); t.className = 'toast'; t.textContent = msg; document.body.appendChild(t);
+  setTimeout(() => t.remove(), 2400);
+}
+
+function weekRow(c) {
+  let h = '';
+  for (let i = 6; i >= 0; i--) {
+    const d = c.t - i; let cls = 'd-none', mark = '';
+    if (S.done.includes(d)) { cls = 'd-done'; mark = '✓'; }
+    else if (i === 0) { cls = 'd-today'; }
+    else if (S.lastDone != null && d > Math.min(...S.done) && d < c.t) { cls = 'd-miss'; mark = '×'; }
+    h += '<div><div class="dot ' + cls + '">' + mark + '</div><span class="label">' + dow(d) + '</span></div>';
+  }
+  return h;
+}
+
+const V = {};
+const SPARKS = [[8, 30, 0], [82, 18, .6], [70, 62, 1.2], [14, 70, 1.8], [90, 44, .9], [40, 10, 1.5]];
+const LEAVES = [[10, 0], [35, 2.2], [62, 4.1], [85, 1.1]];
+V.meet = () => `
+  <div class="hero"><video src="vid/celebrate.mp4" poster="vid/celebrate.jpg" autoplay muted loop playsinline aria-label="Bagha the tiger cub jumping for joy"></video>
+    ${SPARKS.map(([x, y, d]) => `<i class="spark" style="left:${x}%;top:${y}%;animation-delay:${d}s"></i>`).join('')}
+    ${LEAVES.map(([x, d]) => `<i class="leaf" style="left:${x}%;top:0;animation-delay:${d}s"></i>`).join('')}
+    <span class="say">Kita khobor!</span></div>
+  <div class="herotxt"><h1>Meet <em>Bagha</em></h1>
+    <p>A little tiger cub who loves Sylheti. Learn with him every day and he’s over the moon!</p></div>
+  <div class="ctabar"><button class="btn yellow" data-act="go" data-v="care">Let’s go</button></div>`;
+
+V.care = () => `
+  <div class="hero"><video src="vid/crying.mp4" poster="vid/crying.jpg" autoplay muted loop playsinline aria-label="Bagha crying"></video><div class="rain"></div></div>
+  <div class="herotxt"><h1>But forget him… <em>and he cries</em></h1>
+    <p>Bagha’s your pet now. Just 3 minutes a day keeps him smiling.</p></div>
+  <div class="ctabar"><button class="btn yellow" data-act="ob" data-v="who">I’ll look after him</button></div>`;
+
+const OBSTEPS = ['who', 'name', 'age', 'why', 'level', 'goal', 'plan'];
+const obTop = n => `<div class="obtop"><button class="x" data-act="obback" aria-label="Back"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" stroke="#4A5D54" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></button><div class="steps">${OBSTEPS.map((x, i) => `<i class="${i < n ? 'on' : ''}"></i>`).join('')}</div><span style="width:44px"></span></div>`;
+const isKid = () => OB && OB.track === 'kids';
+const obName = () => esc((OB && OB.name || '').trim() || (isKid() ? 'your child' : 'you'));
+
+V.who = () => `${obTop(1)}
+  <h1 style="font-size:32px;margin-top:6px">${ALL.profiles.length ? 'Who else is learning?' : 'Who’s learning with Bagha?'}</h1>
+  <p class="mute">Everyone gets their own Bagha to look after.</p>
+  <div class="ob4">
+    ${[['man', 'A man', 'p_smile2'], ['woman', 'A woman', 'p_smile1'], ['boy', 'A boy', 'cheer'], ['girl', 'A girl', 'cute']].map(([v, t, im]) =>
+      `<button class="ob4b ${OB.gender === v ? 'on' : ''}" data-act="obwho" data-v="${v}"><span class="lpet"><img src="${IMG(im)}" alt=""></span><span>${t}</span></button>`).join('')}
+  </div>
+  <p class="mute" style="font-size:13px;text-align:center">For a child? Pick boy or girl and set it up together.</p>`;
+
+V.name = () => `${obTop(2)}
+  <h1 style="font-size:32px;margin-top:6px">${isKid() ? 'What’s your child’s name?' : 'What should Bagha call you?'}</h1>
+  <div class="col center" style="margin-top:8px;gap:14px">
+    <p class="bubble" id="hi">${OB.name ? 'Hi ' + esc(OB.name) + '!' : 'Hi there!'}</p>
+    ${bagha('talk', 'Bagha saying hello', 160)}
+  </div>
+  <label class="label" for="nm">${isKid() ? 'CHILD’S NAME' : 'YOUR NAME'}</label>
+  <input type="text" id="nm" class="name" maxlength="18" autocomplete="off" placeholder="${isKid() ? (OB.gender === 'girl' ? 'e.g. Amira' : 'e.g. Yusuf') : 'e.g. Sam'}" value="${esc(OB.name || '')}">
+  <div class="ctabar"><button class="btn yellow" data-act="obname" id="nmgo" ${OB.name ? '' : 'disabled'}>Continue</button></div>`;
+
+const AGES = {kids:['3–4','5–6','7–8','9–10','11–12','13+'], adults:['16–24','25–34','35–44','45–54','55–64','65+']};
+V.age = () => `${obTop(3)}
+  <h1 style="font-size:32px;margin-top:6px">${isKid() ? `How old is ${obName()}?` : `How old are you, ${obName()}?`}</h1>
+  <p class="mute">${isKid() ? 'Bagha picks words and games to suit their age.' : 'So Bagha can pitch the lessons right.'}</p>
+  <div class="ages">${AGES[OB.track].map(a => `<button class="age ${OB.age === a ? 'on' : ''}" data-act="obage" data-v="${a}">${a}</button>`).join('')}</div>`;
+
+const WHY = {
+ adults: [['inlaws', 'To talk to my in-laws', 'chat with your in-laws without the awkward silences'],
+           ['kids', 'So my children grow up speaking it', 'teach your children their first Sylheti words'],
+           ['elders', 'To speak with Nani, Dada and the elders', 'call Nani and Dada and actually follow the chat'],
+           ['roots', 'To reconnect with my roots', 'feel at home in your family’s language'],
+           ['partner', 'My partner’s family speak it', 'surprise your partner’s family'],
+           ['curious', 'I’m just curious', 'hold a real everyday conversation']],
+  kids:   [['elders', 'To talk to Nani and Dada', 'say hello to Nani and Dada in Sylheti'],
+           ['family', 'To chat with the family', 'join in at the dinner table'],
+           ['roots', 'To keep our language alive', 'grow up proud of the family’s language'],
+           ['fun', 'Because it’s fun!', 'play word games with Bagha every day']]
+};
+V.why = () => `${obTop(4)}
+  <h1 style="font-size:28px;margin-top:2px;line-height:1.1">${isKid() ? `Why is ${obName()} learning Sylheti?` : 'Why are you learning Sylheti?'}</h1>
+  <p class="mute" style="margin-top:-4px">Pick as many as you like.</p>
+  <div class="col" style="gap:7px">${WHY[OB.track].map(([v, t]) => `<button class="obopt sm ${OB.why.includes(v) ? 'on' : ''}" data-act="obwhy" data-v="${v}"><span class="obtick">${OB.why.includes(v) ? '✓' : ''}</span>${t}</button>`).join('')}</div>
+  ${OB.why.length ? `<div class="row" style="gap:10px;align-items:center">${bagha('cheer', 'Bagha excited', 52)}<p class="bubble" style="font-size:15px">${OB.why.length > 1 ? 'Wow, that’s a lot of reasons!' : 'That’s a lovely reason!'}</p></div>` : ''}
+  <div class="ctabar"><button class="btn yellow" data-act="obwhygo" ${OB.why.length ? '' : 'disabled'}>Continue</button></div>`;
+
+const LEVELS = {adults: [['none', 'None yet'], ['few', 'A few words'], ['understand', 'I understand, but can’t really speak'], ['some', 'I can speak a little']],
+                kids:   [['none', 'None yet'], ['few', 'A few words'], ['understand', 'Understands, but doesn’t speak'], ['some', 'Speaks a little']]};
+V.level = () => `${obTop(5)}
+  <h1 style="font-size:30px;margin-top:6px">${isKid() ? `How much Sylheti does ${obName()} know?` : 'How much Sylheti do you know?'}</h1>
+  <p class="mute">No wrong answers. Bagha starts from wherever you are.</p>
+  <div class="col" style="gap:10px">${LEVELS[OB.track].map(([v, t]) => `<button class="obopt ${OB.level === v ? 'on' : ''}" data-act="oblevel" data-v="${v}">${t}</button>`).join('')}</div>`;
+
+const GOALS = [['3', '3 minutes a day', 'One lesson'], ['5', '5 minutes a day', 'Lesson and bonus round'], ['10', '10 minutes a day', 'Lesson, bonus round and Ask Bagha']];
+const REMIND = {adults: ['Morning · 8am', 'Lunchtime · 1pm', 'Evening · 7pm', 'Bedtime · 9pm'], kids: ['Before school · 8am', 'After school · 4pm', 'Teatime · 6pm', 'Bedtime · 7pm']};
+V.goal = () => `${obTop(6)}
+  <h1 style="font-size:30px;margin-top:6px">Pick a daily goal</h1>
+  <div class="col" style="gap:10px">${GOALS.map(([v, t, sub]) => `<button class="obopt ${OB.goal === v ? 'on' : ''}" data-act="obgoal" data-v="${v}"><span class="col" style="gap:2px"><span>${t}</span><span class="mute" style="font-size:13px;font-weight:700">${sub}</span></span></button>`).join('')}</div>
+  <p class="label" style="margin-top:6px">WHEN SHOULD BAGHA REMIND ${isKid() ? obName().toUpperCase() : 'YOU'}?</p>
+  <div class="ages">${REMIND[OB.track].map(r => `<button class="age sm ${OB.remind === r ? 'on' : ''}" data-act="obremind" data-v="${r}">${r}</button>`).join('')}</div>
+  <div class="ctabar"><button class="btn yellow" data-act="obgoalgo" ${OB.goal && OB.remind ? '' : 'disabled'}>Continue</button></div>`;
+
+// Children's path: hand the phone to the child for the taster, then back to a grown-up for the paywall.
+const himher = () => OB && OB.gender === 'girl' ? 'her' : 'him';
+const kidName = () => esc((OB && OB.name) || (S && S.name) || '');
+V.handover = () => `
+  <div class="hero"><video src="vid/happy.mp4" poster="vid/happy.jpg" autoplay muted loop playsinline aria-label="Bagha sitting and waiting"></video></div>
+  <div class="herotxt"><h1>Give the phone to <em>${kidName()}</em>!</h1>
+    <p>Bagha wants to meet ${himher()}. Stay close and help with the questions if needed.</p></div>
+  <div class="ctabar"><button class="btn yellow" data-act="kidhere">${kidName()}’s here!</button><button class="btn ghost" data-act="kidaway">${kidName()}’s not with me, I’ll try it</button></div>`;
+V.kidhello = () => `
+  <div class="hero"><video src="vid/talking.mp4" poster="vid/talking.jpg" autoplay muted loop playsinline aria-label="Bagha waving hello"></video>
+    ${SPARKS.slice(0, 4).map(([x, y, d]) => `<i class="spark" style="left:${x}%;top:${y}%;animation-delay:${d}s"></i>`).join('')}<span class="say">Kita khobor, ${kidName()}!</span></div>
+  <div class="herotxt"><h1>Hi <em>${kidName()}</em>, I’m Bagha!</h1>
+    <p>Let’s learn some Sylheti together.</p></div>
+  <div class="ctabar"><button class="btn yellow" data-act="kidgo">Let’s go!</button></div>`;
+V.handback = () => `
+  <div class="hero"><video src="vid/cheer.mp4" poster="vid/cheer.jpg" autoplay muted loop playsinline aria-label="Bagha jumping for joy"></video>
+    ${SPARKS.map(([x, y, d]) => `<i class="spark" style="left:${x}%;top:${y}%;animation-delay:${d}s"></i>`).join('')}</div>
+  <div class="herotxt"><h1>Amazing, <em>${kidName()}</em>!</h1>
+    <p>You just spoke Sylheti with Bagha. Now give the phone back to a grown-up.</p></div>
+  <div class="ctabar"><button class="btn yellow" data-act="grownup">I’m the grown-up</button></div>`;
+
+const PCOL = {man:'#DCEEFF', woman:'#FFE1EA', boy:'#FFEFB8', girl:'#E8DEFF'};
+V.plan = () => {
+  const outs = WHY[OB.track].filter(([v]) => OB.why.includes(v)).slice(0, 2).map(w => w[2])
+    .concat(['know over 50 everyday phrases', isKid() ? 'make Nani smile every time they speak' : 'greet the family like a natural', 'keep Bagha happy with a daily streak']).slice(0, 4);
+  const me = obName() + (isKid() ? '' : ' (you)');
+  const league = [['Cousin Aisha', 'girl', 290, 'cheer', '12-day streak'],
+    ['Little Yusuf', 'boy', 40, 'tears', 'Missed 2 days · Bagha’s crying'], [me, OB.gender || 'man', 0, 'waiting', 'Starting today', 1]];
+  return `${obTop(7)}
+  <div class="row" style="gap:12px;align-items:center">${bagha('cheer', 'Bagha jumping for joy', 68)}
+    <div><p class="label">BAGHA’S PLAN FOR ${obName().toUpperCase()}</p><h1 style="font-size:26px;line-height:1.1">In 4 weeks, ${isKid() ? obName() + ' will' : 'you’ll'}…</h1></div></div>
+  <div class="card col tight" style="gap:7px">${outs.map(o => `<p class="row" style="gap:9px;font-weight:800;font-size:14px;line-height:1.25"><span class="obtick on sm">✓</span>${o}</p>`).join('')}</div>
+  <div class="col" style="gap:4px"><p class="label">${isKid() ? obName().toUpperCase() + '’S REMINDER' : 'YOUR REMINDER'} · ${esc(OB.remind).toUpperCase()}</p>
+    <div class="notif sm"><span class="appicon"><img src="img/face.webp" alt=""></span>
+      <span class="col" style="gap:1px;flex:1"><span class="row between"><span class="label" style="color:#4A5D54">BAGHA</span><span class="label" style="font-weight:700">now</span></span>
+      <span style="font-weight:900;font-size:15px">${obName()}, Bagha’s waiting for you!</span><span style="font-size:14px">Your ${OB.goal}-minute lesson is ready. Don’t upset Bagha!</span></span></div></div>
+  <div class="card col tight" style="gap:6px"><div class="row between"><span class="label">YOUR FAMILY LEAGUE</span><span class="mute" style="font-size:12px">Sample names</span></div>
+    ${league.map((r, i) => `<div class="lgs ${r[5] ? 'me' : ''}"><span class="lgn">${i + 1}</span><span class="lgav" style="background:${PCOL[r[1]]}"><img src="${IMG(r[3])}" alt=""></span>
+      <span style="flex:1"><b>${r[0]}</b><small>${r[4]}</small></span><span class="lgxp">${r[2]} XP</span></div>`).join('')}</div>
+  <div class="ctabar"><button class="btn yellow" data-act="obfirst">Learn with Bagha</button></div>`;
+};
+
+V.first = () => `${OB.said ? '' : obTop(8)}
+  ${OB.said ? `<div class="hero"><video src="vid/celebrate.mp4" poster="vid/celebrate.jpg" autoplay muted loop playsinline aria-label="Bagha jumping for joy"></video>
+      ${SPARKS.map(([x, y, d]) => `<i class="spark" style="left:${x}%;top:${y}%;animation-delay:${d}s"></i>`).join('')}
+      ${LEAVES.map(([x, d]) => `<i class="leaf" style="left:${x}%;top:0;animation-delay:${d}s"></i>`).join('')}</div>
+    <div class="herotxt"><h1>Bagha is <em>over the moon!</em></h1>
+      <p>${isKid() ? obName() + ' just' : 'You just'} said ${isKid() ? (OB.gender === 'girl' ? 'her' : 'his') : 'your'} first Sylheti words. Say “Kita khobor?” to someone today and watch their face!</p></div>
+    <div class="ctabar"><button class="btn yellow" data-act="obpay">Start first lesson</button><button class="btn ghost" data-act="obdone">Look around first</button></div>`
+  : `<p class="label" style="text-align:center">LEARN WITH BAGHA</p>
+    <div class="col center" style="gap:10px">${bagha('talk', 'Bagha talking', 150)}
+      <p class="rom" style="font-size:40px">${esc(romOf('k1'))}</p><p style="font-weight:800;font-size:18px">${esc(enOf('k1'))}</p>
+      <p class="mute">The friendly Sylheti hello. Listen, then say it out loud.</p></div>
+    ${hasAudio('k1') ? hearBtn('k1', 'Hear Bagha say it', false, 'ghost') : ''}
+    <div class="ctabar"><button class="btn yellow" data-act="obsaid">I said it!</button></div>`}`;
+
+const lessonNo = (P) => { const Q = P || S; return Math.max(0, (Q.lessons[Q.track] || 0) - (cur(Q).doneToday ? 1 : 0)); }; // bonus round replays today's
+const nextLesson = (P) => { const Q = P || S, ls = LESSONS[Q.track]; return ls[lessonNo(Q) % ls.length]; };
+const notifText = () => {
+  const c = cur(), n = S.name;
+  if (c.missed >= 4 || c.happy < 25) return {t:'Bagha is crying 😢', b:`He hasn’t seen ${n} for ${c.missed} days. Just 3 minutes would cheer him up.`};
+  if (c.missed >= 2 || c.happy < 45) return {t:`Bagha misses you, ${n}`, b:`It’s been ${c.missed} days. Come and say hello?`};
+  if (c.streak >= 2) return {t:`Keep your ${c.streak}-day streak, ${n}! 🔥`, b:`Bagha’s waiting for today’s lesson: ${nextLesson().t}.`};
+  return {t:`Bagha’s ready for you, ${n}!`, b:`Today: ${nextLesson().t}. Just 3 minutes.`};
+};
+V.lock = () => {
+  const d = new Date(), nt = notifText();
+  return `<div class="lock">
+    <p style="font-weight:800;font-size:18px">${esc(d.toLocaleDateString('en-GB', {weekday:'long', day:'numeric', month:'long'}))}</p>
+    <p class="clock">${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}</p>
+    <button class="notif" data-act="notif">
+      <span class="appicon"><img src="img/face.webp" alt=""></span>
+      <span class="col" style="gap:2px;flex:1"><span class="row between"><span class="label" style="color:#4A5D54">BAGHA</span><span class="label" style="font-weight:700">now</span></span>
+      <span style="font-weight:900;font-size:16px">${esc(nt.t)}</span><span style="font-size:15px">${esc(nt.b)}</span></span>
+    </button>
+    <p style="margin-top:auto;font-weight:800;opacity:.85">Tap the notification to open Bagha</p>
+    <button class="chip" data-act="go" data-v="home" style="margin-top:12px;background:rgba(255,255,255,.18);color:#fff">Open the app normally</button>
+  </div>`;
+};
+
+const ICON = {
+  check:'<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" stroke="currentColor" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  lock:'<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.5" fill="currentColor"/><path d="M8 10.5V8a4 4 0 018 0v2.5" stroke="currentColor" stroke-width="2.4" fill="none"/></svg>',
+  chat:'<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z" fill="currentColor"/></svg>',
+  clock:'<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" stroke="currentColor" stroke-width="2.4" fill="none"/><path d="M12 7.5V12l3 2" stroke="currentColor" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg>'
+};
+V.path = () => {
+  const c = cur(), ls = LESSONS[S.track], doneN = Math.min(S.lessons[S.track] || 0, ls.length);
+  const pctAll = Math.round(doneN / ls.length * 100);
+  let k = 0;
+  const units = UNITS[S.track].map((u, ui) => {
+    const first = k, total = u.items.length, doneU = Math.max(0, Math.min(total, doneN - first));
+    const open = first <= doneN, complete = doneU === total;
+    const rows = u.items.map(it => {
+      const n = k++, isChat = it.kind === 'chat';
+      const st = n < doneN ? 'done' : n === doneN ? (c.doneToday ? 'wait' : 'now') : 'locked';
+      const sub = isChat ? 'Conversation with ' + it.who : it.ids.length + ' phrases';
+      const dot = st === 'done' ? ICON.check : st === 'locked' ? ICON.lock : st === 'wait' ? ICON.clock : isChat ? ICON.chat : `<b>${n - first + 1}</b>`;
+      const right = st === 'done' ? `<button class="chip" data-act="replay" data-v="${n}" style="flex:none">Practise</button>`
+        : st === 'now' ? `<button class="btn yellow" data-act="go" data-v="intro" style="min-height:42px;padding:6px 20px;font-size:16px;width:auto;flex:none">Start</button>`
+        : st === 'wait' ? `<span class="label" style="color:var(--rust)">TOMORROW</span>` : '';
+      return `<div class="step ${st}"><span class="sdot">${dot}</span>
+        <div class="col" style="gap:1px;flex:1;min-width:0"><span class="stitle">${esc(it.t)}</span><span class="mute" style="font-size:13px">${esc(sub)}</span></div>${right}</div>`;
+    }).join('');
+    return `<section class="ucard ${open ? '' : 'ulocked'}">
+      <div class="row between" style="align-items:flex-start"><div><span class="label" style="color:${complete ? 'var(--green)' : 'var(--mute)'}">UNIT ${ui + 1}${complete ? ' · COMPLETE' : ''}</span><h2 style="font-size:23px">${esc(u.t)}</h2></div>
+        <span class="mute" style="font-weight:800;font-size:14px">${doneU}/${total}</span></div>
+      <span class="bar" style="height:8px"><i style="width:${Math.round(doneU / total * 100)}%;background:var(--green)"></i></span>
+      <div class="steps2">${rows}</div></section>`;
+  }).join('');
+  return `<div class="card row" style="gap:14px">
+      <span class="lpet" style="width:84px;height:84px;background:var(--mint)"><img src="${IMG(doneN ? 'happy' : 'ready')}" alt="" style="width:74px"></span>
+      <div class="col" style="gap:4px;flex:1"><span class="label">YOUR PATH</span><h1 style="font-size:26px">${pctAll}% complete</h1>
+      <span class="bar" style="height:8px"><i style="width:${pctAll}%;background:var(--green)"></i></span>
+      <span class="mute" style="font-size:13px">${doneN} of ${ls.length} done · one new lesson a day</span></div></div>
+    ${units}
+    <div class="card col center" style="border:2px dashed var(--line);background:transparent;box-shadow:none"><p style="font-weight:900">More units coming soon</p><p class="mute" style="font-size:14px">Weddings, Eid, shopping, trips to Sylhet…</p></div>`;
+};
+
+V.intro = () => {
+  const c = cur(), les = nextLesson(), sad = c.missed >= 2 || c.happy < 45;
+  return `
+  <div class="row between"><button class="x" data-act="go" data-v="home" aria-label="Close"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19" stroke="#4A5D54" stroke-width="2.5" stroke-linecap="round"/></svg></button>
+  <span class="row" style="gap:6px">${avatar(S, 30)}<span style="font-weight:900">${esc(S.name)}</span></span></div>
+  <div class="col center" style="gap:8px">
+    <p class="bubble">${sad ? 'You came back!' : 'Kita khobor, ' + esc(S.name) + '?'}</p>
+    ${bagha(mood(c).img, 'Bagha: ' + esc(mood(c).t), 210)}
+    <div class="row" style="justify-content:center"><span class="pill" style="background:#FFF1C9;color:#5A3A10;align-self:center">+${c.doneToday ? 5 : sad ? 15 : 12}% happiness for Bagha</span></div>
+    <span class="label" style="color:var(--green)">${c.doneToday ? 'BONUS ROUND' : (les.kind === 'chat' ? 'CONVERSATION · ' : 'TODAY’S LESSON · ') + (c.streak ? 'DAY ' + (c.streak + 1) : 'DAY 1')}</span>
+    <h1 style="font-size:36px">${esc(les.t)}</h1>
+    <p class="mute">${les.ids.length} phrases · about 3 minutes</p>
+  </div>
+  <div class="col" style="gap:8px"><span class="label">${les.kind === 'chat' ? 'A REAL CHAT WITH ' + esc(les.who.toUpperCase()) + ' · YOU’LL SAY' : (les.big ? 'BIG RECAP · MIXED FROM 3 UNITS' : les.recap ? 'RECAP · YOU’LL PRACTISE' : 'YOU’LL LEARN TO SAY')}</span>
+    ${(les.kind === 'chat' ? [...new Set(les.lines.filter(l => l[0] === 'you').map(l => l[1]))] : les.ids).map((id, i) => `<div class="learn"><b>${i + 1}</b>${esc(enOf(id))}</div>`).join('')}</div>
+  ${lessonLocked(lessonNo()) ? `<div class="card row" style="gap:12px;background:#FFF1C9"><span style="font-size:28px">🔒</span><div><p style="font-weight:900">Unit ${les.unit + 1} needs a subscription</p><p class="mute" style="font-size:14px">Unit 1 is free. Try everything free for 7 days.</p></div></div>
+  <button class="btn yellow cta" data-act="unlock" style="font-size:20px;min-height:60px;margin-top:auto">Unlock with a free trial</button>` : `<button class="btn yellow cta" data-act="start" style="font-size:20px;min-height:60px;margin-top:auto">Let’s go!</button>`}`;
+};
+
+V.learners = () => `
+  <div class="row"><button class="x" data-act="go" data-v="home" aria-label="Back"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" stroke="#4A5D54" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></button><h1 style="font-size:30px">Who’s learning?</h1></div>
+  <p class="mute">Each learner has their own Bagha, streak and lessons.</p>
+  <div class="col">${ALL.profiles.map(p => { const c = cur(p), m = mood(c, p); return `
+    <button class="prof ${p === S ? 'on' : ''}" data-act="switch" data-v="${p.id}">${avatar(p, 46)}
+      <span class="col" style="gap:2px;flex:1"><span style="font-weight:900;font-size:18px">${esc(p.name)}</span>
+      <span class="mute" style="font-size:13px">${p.track === 'kids' ? 'Child' : 'Grown-up'}${p.age ? ' · ' + esc(p.age) : ''} · ${c.streak}-day streak</span>
+      <span class="bar" style="height:6px"><i style="width:${c.happy}%;background:${moodColor(c.happy)}"></i></span></span>
+      <img src="${IMG(m.img)}" alt="${esc(p.name)}’s Bagha: ${esc(m.t)}"></button>`; }).join('')}</div>
+  <button class="btn ghost" data-act="ob" data-v="who">+ Add a learner</button>`;
+
+// score panel on the home screen: today's score, average and the last 7 days
+const homeScore = (c) => {
+  const main = d => { const xs = S.scores.filter(x => x.d === d); return xs.find(x => !x.bonus) || xs[0]; };
+  const t = main(c.t), bon = S.scores.filter(x => x.d === c.t && x !== t);
+  const days = [...new Set(S.scores.map(x => x.d))].map(main);
+  const avg = days.length ? Math.round(days.reduce((n, x) => n + x.sc / x.of, 0) / days.length * 100) : null;
+  const bars = [6,5,4,3,2,1,0].map(i => { const x = main(c.t - i), h = x ? Math.max(12, Math.round(x.sc / x.of * 100)) : 8;
+    return `<span class="sbar"><i style="height:${h}%;background:${x ? (x.sc === x.of ? 'var(--green)' : x.sc >= x.of / 2 ? 'var(--orange)' : 'var(--red)') : 'var(--line)'}"></i><b>${esc(new Date((c.t - i) * 864e5).toLocaleDateString('en-GB', {weekday:'narrow', timeZone:'UTC'}))}</b></span>`; }).join('');
+  return `<button class="card row" data-act="go" data-v="streak" style="border:0;text-align:left;width:100%;gap:14px;align-items:stretch">
+    <div class="col" style="gap:2px;flex:1"><span class="label">TODAY’S SCORE</span>
+      <span class="big" style="font-size:40px;line-height:1.1;color:${t ? (t.sc === t.of ? 'var(--green)' : 'var(--rust)') : 'var(--mute)'}">${t ? t.sc + '/' + t.of : '–'}</span>
+      <span class="mute" style="font-size:13px">${t ? (bon.length ? 'Bonus: ' + bon.map(x => x.sc + '/' + x.of).join(', ') : t.sc === t.of ? 'Full marks!' : 'Beat it in the bonus round') : 'Finish today’s lesson to score'}${avg != null ? ' · average ' + avg + '%' : ''}</span></div>
+    <div class="sbars" aria-label="Scores for the last 7 days">${bars}</div>
+  </button>`;
+};
+V.home = () => {
+  const c = cur(), m = mood(c), ls = LESSONS[S.track], next = nextLesson();
+  const recCount = next.ids.filter(hasAudio).length;
+  return `
+  <div class="row between"><div><h1 style="font-size:28px">Hi ${esc(S.name)}</h1><span class="mute" style="font-size:13px">${esc(dayName(c.t))}${ALL.offset ? ' (test)' : ''}</span></div>
+  <button class="chip row" data-act="go" data-v="learners" style="gap:0;padding:4px 10px 4px 4px;background:#fff" aria-label="Switch learner">${ALL.profiles.slice(0, 3).map((p, i) => `<span style="margin-left:${i ? -10 : 0}px;border:2px solid #fff;border-radius:50%">${avatar(p, 30)}</span>`).join('')}<span style="margin-left:6px">Switch</span></button></div>
+  ${bagha(m.img, 'Bagha: ' + esc(m.t), 200)}
+  <div class="col center" style="gap:2px"><h2 style="font-size:26px">${esc(m.t)}</h2><p class="mute">${esc(m.m)}</p></div>
+  ${c.doneToday ? `
+  <div class="lcard" style="background:#FFC845;color:#3B2314">
+    <div class="col" style="gap:6px;flex:1">
+      <span class="label" style="color:#5A3A10">BONUS ROUND</span>
+      <h3 style="font-size:26px">${S.lastScore != null && S.lastScore < (S.lastQs || 4) ? 'Can you get ' + (S.lastQs || 4) + ' out of ' + (S.lastQs || 4) + '?' : 'Keep the fun going!'}</h3>
+      <p style="font-weight:700;font-size:14px">${S.lastScore != null ? 'Last time: ' + S.lastScore + ' of ' + (S.lastQs || 4) + ' right' : 'A quick replay of today\u2019s words'}</p>
+      <span class="pill" style="background:#0B7A55;color:#fff">+5% happiness for Bagha</span>
+    </div>
+    <span class="lpet"><img src="${IMG(pick('cheer', 7))}" alt=""></span>
+  </div>
+  <button class="btn" data-act="go" data-v="intro">Play bonus round</button>` : `
+  <div class="lcard" style="background:#0B7A55;color:#fff">
+    <div class="col" style="gap:6px;flex:1">
+      <span class="label" style="color:#CDEBDD">${c.missed >= 2 ? 'BAGHA NEEDS YOU' : 'UNIT ' + (next.unit + 1) + ' · ' + (next.kind === 'chat' ? 'CONVERSATION' : 'TODAY\u2019S LESSON')}</span>
+      <h3 style="font-size:26px">${esc(next.t)}</h3>
+      <p style="font-weight:700;font-size:14px;color:#E3F4EC">${next.ids.length} phrases · 3 minutes${recCount < next.ids.length ? ' · ' + recCount + ' of ' + next.ids.length + ' recorded' : ''}</p>
+      <span class="pill" style="background:#FFC845;color:#3B2314">+${c.missed >= 2 ? 15 : 12}% happiness for Bagha</span>
+    </div>
+    <span class="lpet"><img src="${IMG(pick('talk', 3))}" alt=""></span>
+  </div>
+  <button class="btn yellow" data-act="go" data-v="intro">${c.missed >= 2 ? 'Cheer him up' : 'Start lesson'}</button>`}
+  <button class="askcard" data-act="askopen" aria-label="Ask Bagha: what does it mean, how do I say it">
+    <img class="askpet" src="vid/talking.jpg" alt="">
+    <span class="col" style="gap:1px;flex:1;min-width:0">
+      <span class="row" style="gap:6px"><span class="asktitle">Ask Bagha</span><span class="asknew">NEW</span></span>
+      <span class="askq">${S.track === 'kids' ? '“What does <b>fani</b> mean?”' : '“What does <b>makhal</b> mean?”'}</span>
+    </span>
+    <span class="askmic"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="12" rx="3" fill="currentColor"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg></span>
+  </button>
+  ${homeScore(c)}
+  ${c.missed >= 2 ? `<div class="warn">Today's nudge would say: “${esc(m.t)}. ${esc(m.m)}”</div>` : ''}
+  <div class="card">
+    <div class="row between"><span class="label">HAPPINESS</span><span class="big" style="font-size:22px;color:${c.happy>=70?'#2E8A62':c.happy>=45?'#9A6B00':c.happy>=25?'#B34E00':'#5B7590'}">${c.happy}% · ${moodName(c.happy)}</span></div>
+    <div class="bar" style="margin-top:8px"><i style="width:${c.happy}%;background:${moodColor(c.happy)}"></i></div>
+    <p class="mute" style="font-size:12px;margin-top:6px">+12% for each day's lesson · −15% for each day missed</p>
+  </div>
+  <button class="card col" data-act="go" data-v="streak" style="border:0;text-align:left;width:100%">
+    <div class="row between"><span class="row" style="gap:6px"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c1 4 5 6 5 11a5 5 0 0 1-10 0c0-3 2-4 2-7 2 1 3 3 3 5 1-2 0-6 0-9z" fill="#F28C28"/></svg><span class="big" style="font-size:22px">${c.streak}-day streak</span></span><span style="font-size:13px;font-weight:800;color:var(--green)">Streak details</span></div>
+    <div class="week">${weekRow(c)}</div>
+  </button>`;
+};
+
+const scoreCard = () => {
+  const by = {}; S.scores.forEach(x => (by[x.d] = by[x.d] || []).push(x));
+  const days = Object.keys(by).map(Number).sort((a, b) => b - a).slice(0, 14);
+  const main = days.map(d => by[d].find(x => !x.bonus) || by[d][0]);
+  const pct = main.length ? Math.round(main.reduce((t, x) => t + x.sc / x.of, 0) / main.length * 100) : 0;
+  const rows = days.map(d => {
+    const m = by[d].find(x => !x.bonus) || by[d][0], bon = by[d].filter(x => x !== m);
+    const good = m.sc === m.of ? 'var(--green)' : m.sc >= m.of / 2 ? '#B34E00' : 'var(--red)';
+    return `<div class="row between" style="padding:10px 0;border-top:1px solid var(--line)">
+      <div><p style="font-weight:900">${esc(d === today() ? 'Today' : d === today() - 1 ? 'Yesterday' : dayName(d))}</p>
+      <p class="mute" style="font-size:13px">${esc(m.t || 'Lesson')}${bon.length ? ' · bonus: ' + bon.map(x => x.sc + '/' + x.of).join(', ') : ''}</p></div>
+      <span style="font-family:'Baloo 2',sans-serif;font-weight:800;font-size:24px;color:${good}">${m.sc}/${m.of}</span></div>`;
+  }).join('');
+  return `<div class="card col" style="gap:0"><div class="row between"><span class="label">DAILY SCORES</span>${main.length ? `<span class="pill" style="background:var(--mint);color:var(--green-d)">Average ${pct}%</span>` : ''}</div>
+    ${rows || '<p class="mute" style="padding-top:8px">Finish today’s lesson and your score will show here.</p>'}</div>`;
+};
+V.streak = () => {
+  const c = cur(); let cells = '';
+  for (let i = 27; i >= 0; i--) {
+    const d = c.t - i; const done = S.done.includes(d);
+    const st = done ? 'background:#F28C28;color:#fff' : i === 0 ? 'border:3px dashed #F28C28;color:#B34E00;background:#fff' : 'background:#E4EAE4;color:#4A5D54';
+    cells += `<div style="${st}">${new Date(d * 864e5).getUTCDate()}</div>`;
+  }
+  return `
+  <div class="row"><button class="x" data-act="go" data-v="home" aria-label="Back"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" stroke="#1B2B24" stroke-width="2.5" fill="none" stroke-linecap="round"/></svg></button><h1 style="font-size:28px">Your streak</h1></div>
+  <div class="card" style="background:#B34E00;color:#fff"><p class="big" style="font-size:48px">${c.streak} day${c.streak === 1 ? '' : 's'}</p><p style="font-weight:800">Your best: ${S.best} day${S.best === 1 ? '' : 's'}</p></div>
+  <div class="card col"><span class="label">LAST 4 WEEKS</span><div class="grid28">${cells}</div></div>
+  ${scoreCard()}
+  <div class="card row"><svg width="34" height="34" viewBox="0 0 24 24" aria-hidden="true" style="flex:none"><path d="M12 2l8 3v6c0 5-3.5 9-8 11-4.5-2-8-6-8-11V5z" fill="#0B7A55"/><path d="M8 12l3 3 5-6" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg>
+  <p style="font-weight:700"><strong>${S.shields} streak shield${S.shields===1?'':'s'} ready.</strong> A shield saves your streak if you miss one day. You earn one every 7 days.</p></div>`;
+};
+
+V.lesson = () => {
+  const st = L.steps[L.i], id = st.id, p = PH[id], pct = Math.round(L.i / L.steps.length * 100);
+  const top = `<div class="row"><button class="x" data-act="quit" aria-label="Leave lesson"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19" stroke="#4A5D54" stroke-width="2.5" stroke-linecap="round"/></svg></button><div class="progress"><i style="width:${pct}%"></i></div><span class="label">${L.i + 1} of ${L.steps.length}</span></div>`;
+  const noAudio = !hasAudio(id) ? `<p class="warn">No recording yet for this phrase. Add one in Studio, or read it aloud for now.</p>` : '';
+  const draft = !recOf(id).rom ? `<span class="tag" style="background:#FFF1C9;color:#6B4200">Draft spelling: family to check</span>` : `<span class="tag">Checked in Studio</span>`;
+  if (st.k === 'listen') return top + `
+    <p class="label" style="color:var(--green)">LISTEN</p>
+    <div class="card col center">
+      <img src="${IMG(pick('talk', L.i))}" alt="Bagha" style="width:140px">
+      <p class="rom">${esc(sayOf(id))}</p>
+      <p style="font-weight:800;font-size:18px">${esc(enOf(id))}</p>
+      <p class="mute" style="font-size:14px">${esc(p.when)}</p>
+      ${draft}
+    </div>${noAudio}
+    <div class="row">${hearBtn(id, 'Play')}${hearBtn(id, 'Slowly', true, 'ghost')}</div>
+    <button class="btn yellow cta" data-act="next" style="margin-top:auto">Next</button>`;
+  if (st.k === 'say') return top + `
+    <p class="label" style="color:var(--green)">SAY IT</p>
+    <h2 style="font-size:28px">Your turn! Say it out loud like Bagha.</h2>
+    <div class="card col center"><p class="rom">${esc(sayOf(id))}</p><p class="mute">${esc(enOf(id))}</p></div>
+    ${hearBtn(id, 'Hear Bagha say it', false, 'ghost')}
+    <div class="taps" aria-label="Times said">${[0,1,2].map(i => `<span class="${i < L.taps ? 'on' : ''}"></span>`).join('')}</div>
+    <button class="btn" data-act="said">${L.taps >= 3 ? 'Great! Said it 3 times' : 'I said it'}</button>
+    <p class="mute" style="font-size:13px;text-align:center">In the real app you'll record yourself and hear it next to Bagha.</p>
+    <button class="btn yellow cta" data-act="next" style="margin-top:auto" ${L.taps ? '' : 'disabled'}>Next</button>`;
+  const nextBtn = (on) => `<button class="btn yellow cta" data-act="next" style="margin-top:auto" ${on ? '' : 'disabled'}>${L.i === L.steps.length - 1 ? 'Finish' : 'Next'}</button>`;
+  if (st.k === 'chat') {
+    const C = L.chat, past = L.steps.slice(0, L.i).filter(x => x.k === 'chat');
+    const bub = (x, live) => x.who === 'them'
+      ? `<div class="msg them"><span class="ava" style="width:34px;height:34px;font-size:15px;background:#7A4FD0">${esc(C.who.charAt(0))}</span><div><p class="rom" style="font-size:21px">${esc(sayOf(x.id))}</p><p class="mute" style="font-size:13px">${esc(enOf(x.id))}</p></div>${hasAudio(x.id) ? `<button class="x" data-act="play" data-v="${x.id}" aria-label="Play" style="background:#fff">🔊</button>` : ''}</div>`
+      : `<div class="msg you"><div><p class="rom" style="font-size:21px;color:#fff">${esc(sayOf(x.id))}</p><p style="font-size:13px;color:#E3F4EC">${esc(enOf(x.id))}</p></div></div>`;
+    const log = past.map(x => bub(x)).join('');
+    if (st.who === 'them') return top + `
+      <p class="label" style="color:var(--green)">CONVERSATION WITH ${esc(C.who.toUpperCase())}</p>
+      <div class="chatlog">${log}${bub(st, true)}</div>
+      <p class="mute" style="text-align:center;font-size:14px">${esc(C.who)} says this. Tap 🔊 to hear it.</p>
+      ${nextBtn(true)}`;
+    const opts = st.opts.map(o => { let cls = ''; if (L.pick) { if (o === st.id) cls = 'right'; else if (o === L.pick) cls = 'wrong'; }
+      return `<button class="opt ${cls}" data-act="pick" data-v="${o}" ${L.pick ? 'disabled' : ''} style="font-family:'Baloo 2',sans-serif;font-size:20px;color:#0B7A55">${esc(sayOf(o))}</button>`; }).join('');
+    return top + `
+      <p class="label" style="color:var(--green)">CONVERSATION WITH ${esc(C.who.toUpperCase())}</p>
+      <div class="chatlog">${log}${L.pick === st.id ? bub(st) : ''}</div>
+      ${L.pick === st.id ? '' : `<div class="card" style="background:#FFF1C9"><span class="label" style="color:#6B4200">YOUR TURN · SAY</span><p style="font-weight:900;font-size:19px">“${esc(enOf(st.id))}”</p></div><div class="col">${opts}</div>`}
+      ${L.pick && L.pick !== st.id ? `<div class="card" style="background:#FFF5F4;color:#8A2318;font-weight:800">Not quite. It’s “${esc(sayOf(st.id))}”.</div>` : ''}
+      ${nextBtn(L.pick)}`;
+  }
+  if (st.k === 'quiz') return top + `
+    <div class="col center" style="margin-top:10px;gap:12px">
+      <div class="pet" style="width:200px;height:200px"><img src="${IMG(pick('cheer'))}" alt="Bagha cheering" style="width:168px"></div>
+      <span class="label" style="color:var(--green)">QUIZ TIME</span>
+      <h1 style="font-size:36px">Let’s see what you remember!</h1>
+      <p class="mute">${L.qs - L.steps.filter(x => x.review).length} quick questions on today’s words${L.steps.some(x => x.review) ? ', plus ' + L.steps.filter(x => x.review).length + ' from earlier lessons' : ''}.</p>
+    </div>
+    <button class="btn yellow cta" data-act="next" style="margin-top:auto">Start the quiz</button>`;
+  const tag = st.review ? `<span class="tag" style="background:#FFF1C9;color:#6B4200;align-self:flex-start">From an earlier lesson</span>` : '';
+  const right = `<div class="card" style="background:#E6F3EC;color:#075C40;font-weight:800">${['Yes! Bagha is proud of you.','Brilliant!','Bagha is doing a happy dance!','Spot on!'][L.i % 4]}</div>`;
+  const nextBtnUnused = (on) => `<button class="btn yellow cta" data-act="next" style="margin-top:auto" ${on ? '' : 'disabled'}>${L.i === L.steps.length - 1 ? 'Finish' : 'Next'}</button>`;
+  if (st.k === 'build') {
+    const target = words(id), done = L.checked !== null;
+    const ans = L.built.map((ti, j) => `<button class="tile" data-act="unbuild" data-v="${j}" ${done ? 'disabled' : ''}>${esc(st.tiles[ti])}</button>`).join('');
+    const bank = st.tiles.map((w, ti) => `<button class="tile ${L.built.includes(ti) ? 'used' : ''}" data-act="build" data-v="${ti}" ${L.built.includes(ti) || done ? 'disabled' : ''}>${esc(w)}</button>`).join('');
+    const fb = !done ? '' : L.checked ? right : `<div class="card" style="background:#FFF5F4;color:#8A2318;font-weight:800">Nearly! It’s “${esc(target.join(' '))}”.</div>`;
+    return top + `${tag}
+      <p class="label" style="color:var(--green)">BUILD IT</p>
+      <h2 style="font-size:28px">Tap the words to say “${esc(enOf(id))}”</h2>
+      <div class="answer ${done ? (L.checked ? 'ok' : 'bad') : ''}">${ans || '<span class="mute" style="font-size:14px">Your sentence goes here</span>'}</div>
+      <div class="bank">${bank}</div>${fb}
+      ${done ? nextBtn(true) : `<button class="btn cta" data-act="check" ${L.built.length ? '' : 'disabled'}>Check</button>`}`;
+  }
+  const rev = st.k === 'pickrom';
+  const opts = st.opts.map(o => {
+    let cls = ''; if (L.pick) { if (o === id) cls = 'right'; else if (o === L.pick) cls = 'wrong'; }
+    return `<button class="opt ${cls}" data-act="pick" data-v="${o}" ${L.pick ? 'disabled' : ''} ${rev ? 'style="font-family:\'Baloo 2\',sans-serif;font-size:21px;color:#0B7A55"' : ''}>${esc(rev ? sayOf(o) : enOf(o))}</button>`;
+  }).join('');
+  const fb = L.pick ? (L.pick === id ? right : `<div class="card" style="background:#FFF5F4;color:#8A2318;font-weight:800">Not quite. ${rev ? 'It’s “' + esc(sayOf(id)) + '”.' : 'It means “' + esc(enOf(id)) + '”.'}</div>`) : '';
+  if (rev) return top + `${tag}
+    <p class="label" style="color:var(--green)">HOW DO YOU SAY IT?</p>
+    <h2 style="font-size:28px">“${esc(enOf(id))}”</h2>
+    <div class="col">${opts}</div>${fb}${nextBtn(L.pick)}`;
+  return top + `${tag}
+    <p class="label" style="color:var(--green)">WHAT DOES IT MEAN?</p>
+    <h2 style="font-size:28px">${hasAudio(id) ? 'Listen, then pick what it means' : 'What does this mean?'}</h2>
+    ${hasAudio(id) ? hearBtn(id, 'Hear Bagha', false, 'ghost') : `<div class="card"><p class="rom" style="text-align:center">${esc(sayOf(id))}</p></div>`}
+    <div class="col">${opts}</div>${fb}${nextBtn(L.pick)}`;
+};
+
+// ---------- paywall (demo: no real payment is taken) ----------
+let PW = {plan: 'year', next: 'home', close: 'home', gate: null};
+const FREE_UNITS = 1; // Unit 1 is free for everyone
+const lessonLocked = (idx) => { const ls = LESSONS[S.track], l = ls[idx % ls.length]; return !ALL.premium && l.unit >= FREE_UNITS; };
+const openPaywall = (next, close) => { PW = {plan: 'year', next: next || 'home', close: close || next || 'home', gate: null}; view = 'paywall'; render(); window.scrollTo(0, 0); };
+const PERKS = ['Every lesson, with new ones added every week', 'Up to 5 family members, one price', 'Bagha’s moods, streaks and daily scores', 'Real family voices, not robots'];
+V.paywall = () => {
+  const yr = PW.plan === 'year';
+  const terms = `<p class="mute" style="font-size:12px;text-align:center">${yr ? 'Free for 7 days, then £39.99 a year.' : '£5.99 a month.'} Renews automatically until you cancel. Cancel any time in your phone’s subscription settings.</p>
+  <div class="row" style="justify-content:center;gap:16px;font-size:13px"><button class="linkbtn" data-act="restore">Restore purchases</button><button class="linkbtn" data-act="toastmsg" data-v="Terms page goes here">Terms</button><button class="linkbtn" data-act="toastmsg" data-v="Privacy policy goes here">Privacy</button></div>`;
+  const plan = (id, title, price, sub, badge) => `<button class="plan ${PW.plan === id ? 'on' : ''}" data-act="plan" data-v="${id}" aria-pressed="${PW.plan === id}">
+      ${badge ? `<span class="badge">${badge}</span>` : ''}
+      <span class="col" style="gap:2px;flex:1;text-align:left"><span style="font-weight:900;font-size:18px">${title}</span><span class="mute" style="font-size:14px">${sub}</span></span>
+      <span class="big" style="font-size:22px">${price}</span></button>`;
+  const gate = PW.gate ? `<div class="gate" role="dialog" aria-modal="true" aria-label="Grown-ups only">
+      <div class="card col" style="gap:12px;max-width:360px;width:100%">
+        <span class="label" style="color:var(--green)">GROWN-UPS ONLY</span>
+        <h2 style="font-size:26px">What is ${PW.gate.a} × ${PW.gate.b}?</h2>
+        <p class="mute" style="font-size:14px">${PW.gate.entry ? 'A quick check that you’re a grown-up before we talk about plans.' : 'So children can’t start a subscription by themselves.'}</p>
+        <input id="gateans" class="name" inputmode="numeric" autocomplete="off" aria-label="Answer" style="font-size:24px">
+        <button class="btn yellow" data-act="gateok">Continue</button>
+        <button class="btn ghost" data-act="gateno">Cancel</button>
+      </div></div>` : '';
+  return `
+  <div class="row between"><span></span><button class="x" data-act="pwclose" aria-label="Close"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19" stroke="#4A5D54" stroke-width="2.5" stroke-linecap="round"/></svg></button></div>
+  ${PW.taster && lastResult ? (() => {
+    const ls = LESSONS[S.track].slice(0, 6);
+    return `<div class="pwhero"><video src="vid/adventure.mp4" poster="vid/adventure.jpg" autoplay muted loop playsinline aria-label="Bagha waving in front of a sunny valley"></video></div>
+      <div class="pwhead"><p class="label" style="color:var(--green)">LESSON 1 DONE · BAGHA IS ${lastResult.after - lastResult.before}% HAPPIER</p><h1>Join Bagha on a Sylheti adventure!</h1></div>
+    <div class="pstrip">${ls.map((l, i) => `<div class="pst ${i === 0 ? 'pdone' : i === 1 ? 'pnext' : 'plock'}"><span class="pdot">${i === 0 ? '✓' : i === 1 ? `<img src="${IMG('face')}" alt="">` : '🔒'}</span><span>${esc(l.t)}</span></div>`).join('')}</div>
+    <p class="mute" style="font-size:13px;text-align:center;margin-top:-4px">${LESSONS[S.track].length} lessons on ${S.track === 'kids' ? esc(S.name) + '’s' : 'your'} path, <b style="color:var(--green)">plus new ones every week</b>.</p>`;
+  })() : `<div class="col center" style="gap:6px">
+    ${bagha('cheer', 'Bagha jumping for joy', 170)}
+    <h1 style="font-size:32px;line-height:1.1">Keep Bagha happy every day</h1>
+    <p class="mute">Sylheti for the whole family, voiced by real Sylheti speakers.</p>
+  </div>`}
+  ${PW.taster ? `<div class="famrow"><div class="famav"><span style="background:${PCOL[S.gender] || PCOL.boy}"><img src="${IMG('face')}" alt=""></span>${['woman', 'man', 'girl', 'boy', 'woman'].map(g => `<span style="background:${PCOL[g]}">+</span>`).join('')}</div>
+    <p><b>Add up to 5 family members</b>,<br>all on one plan.</p></div>` : `<div class="card col" style="gap:10px">${PERKS.map(t => `<div class="row" style="gap:10px"><span class="obtick on sm">✓</span><span style="font-weight:800">${t}</span></div>`).join('')}</div>`}
+  ${PW.taster ? '<div class="plans2">' : ''}${plan('year', 'Yearly', '£39.99', '7 days free, then £3.33 a month', 'BEST VALUE')}
+  ${plan('month', 'Monthly', '£5.99', PW.taster ? 'No free trial' : 'Billed every month, no free trial', '')}${PW.taster ? '</div>' : ''}
+  <div class="ctabar"><button class="btn yellow" data-act="trial">${yr ? 'Start 7-day free trial' : 'Subscribe for £5.99 a month'}</button>
+  ${PW.taster ? '' : `<button class="btn ghost" data-act="pwclose">${PW.close === 'intro' ? 'Maybe later, try a free lesson' : 'Maybe later'}</button>`}${PW.taster ? terms : ''}</div>
+  ${PW.taster ? '' : terms}
+  ${gate}`;
+};
+
+V.done = () => {
+  const r = lastResult, c = cur();
+  const title = r.wasSad ? 'You came back!' : 'Well done!';
+  const msg = r.wasSad ? 'Bagha missed you so much. These are happy tears.' : 'Bagha loved learning with you today.';
+  return `
+  <div class="col center" style="padding-top:10px">
+    ${bagha(r.wasSad ? 'back' : 'cheer', 'Bagha: ' + esc(title), 230)}
+    <h1 style="font-size:40px">${title}</h1><p class="mute" style="font-size:17px">${msg}</p>
+  </div>
+  <div class="row"><div class="card col center" style="flex:1"><p class="big" style="font-size:30px;color:#B34E00">${c.streak} day${c.streak===1?'':'s'}</p><span class="label">streak</span></div>
+  <div class="card col center" style="flex:1"><p class="big" style="font-size:30px;color:#0B7A55">${L.score}/${L.qs}</p><span class="label">right answers</span></div></div>
+  <button class="chip" data-act="go" data-v="streak" style="align-self:center;background:#fff">Score saved · see your daily scores</button>
+  <div class="card"><div class="row between"><span class="label">HAPPINESS</span><span class="big" style="font-size:20px">${r.before}% → ${r.after}%</span></div><div class="bar" style="margin-top:8px"><i style="width:${r.after}%;background:${moodColor(r.after)}"></i></div></div>
+  ${r.usedShield ? '<div class="warn">Your streak shield saved your streak!</div>' : ''}
+  <div class="card" style="background:#FFC845"><span class="label" style="color:#3B2314">TONIGHT'S CHALLENGE</span><p class="big" style="font-size:22px;margin-top:4px">Say “${esc(sayOf(L.ids[0]))}” to someone at home</p></div>
+  <button class="btn cta" data-act="finish" style="margin-top:auto">Finish</button>`;
+};
+
+// League points this week (Monday to Sunday), the same rule as the real app: 10 a lesson or bonus round, plus 5 per right answer.
+const weekXp = P => { const t = today(), from = t - ((t + 3) % 7); return P.scores.filter(x => x.d >= from && x.d <= t).reduce((n, x) => n + 10 + 5 * (x.sc || 0), 0); };
+V.league = () => {
+  const c = cur();
+  const sets = {
+    family: [...ALL.profiles.map(p => [p === S ? p.name + ' (you)' : p.name, weekXp(p), cur(p).happy, p === S ? 1 : 0]), ['Cousin Aisha', 95, 70], ['Nani', 60, 64]],
+    friends: [['Zayn', 120, 80], ['You', weekXp(S), c.happy, 1], ['Maryam', 85, 74], ['Ibrahim', 40, 41]]
+  };
+  const rows = sets[leagueTab].slice().sort((a, b) => b[1] - a[1]).map((r, i) => `
+    <div class="lg ${r[3] ? 'me' : ''}"><span class="big" style="width:22px;text-align:center;font-size:20px">${i + 1}</span>
+    <img src="${IMG(r[2] >= 90 ? 'cheer' : r[2] >= 70 ? 'happy' : r[2] >= 45 ? 'waiting' : r[2] >= 25 ? 'sad' : 'tears')}" alt="">
+    <div style="flex:1"><p style="font-weight:900">${r[0]}</p><p class="mute" style="font-size:12px">${r[3] ? 'Your' : r[0] + '’s'} Bagha · ${r[2]}% happy</p><div class="bar" style="height:6px;margin-top:4px"><i style="width:${r[2]}%;background:${moodColor(r[2])}"></i></div></div>
+    <span class="big" style="font-size:18px">${r[1]} XP</span></div>`).join('');
+  return `
+  <div class="row between"><h1 style="font-size:30px">League</h1><span class="mute" style="font-size:13px">Ends Sunday</span></div>
+  <div class="row"><button class="chip ${leagueTab==='family'?'on':''}" data-act="ltab" data-v="family">Family</button><button class="chip ${leagueTab==='friends'?'on':''}" data-act="ltab" data-v="friends">Friends</button></div>
+  <div class="col">${rows}</div>
+  <p class="mute" style="font-size:13px;text-align:center">Sample league: other players are made up. Your row uses your real progress. A live league needs the real app.</p>`;
+};
+
+V.studio = () => {
+  const ids = Object.keys(PH); const done = ids.filter(hasAudio).length;
+  const rows = ids.map(id => {
+    const p = PH[id], r = recOf(id);
+    return `<div class="card col" style="gap:8px">
+      <div class="row between"><span class="label">${p.track === 'kids' ? 'KIDS' : 'GROWN-UP'} · ${esc(p.when)}</span><span class="tag" style="${r.audio ? '' : 'background:#FFF1C9;color:#6B4200'}">${r.audio ? 'Recorded' : 'Not recorded'}</span></div>
+      <p style="font-weight:900;font-size:18px">${esc(p.en)}</p>
+      <label class="label" for="rom-${id}">How it's spelled (edit to match how your family says it)</label>
+      <input type="text" id="rom-${id}" data-rom="${id}" value="${esc(romOf(id))}">
+      <div class="row" style="flex-wrap:wrap">
+        <label class="btn small" style="position:relative">${r.audio ? 'Replace clip' : 'Add clip'}<input class="file" type="file" accept="audio/*" data-file="${id}"></label>
+        ${r.audio ? `<button class="btn small ghost" data-act="play" data-v="${id}">Play</button><button class="btn small ghost" data-act="unrec" data-v="${id}" style="border-color:#B3261E;color:#B3261E">Remove</button>` : ''}
+      </div></div>`;
+  }).join('');
+  return `
+  <h1 style="font-size:30px">Studio</h1>
+  <div class="card col">
+    <p style="font-weight:800">${done} of ${ids.length} phrases recorded</p>
+    <div class="bar"><i style="width:${Math.round(done / ids.length * 100)}%;background:#0B7A55"></i></div>
+    <p class="mute" style="font-size:14px">${store === 'shared' ? 'Clips are saved to the app, so they play on every phone you open it on.' : 'Clips are saved on this phone only.'}</p>
+  </div>
+  <div class="warn">How to record: on iPhone, record the phrase in Voice Memos, tap Share, then Save to Files, then tap Add clip here and pick it. On Android, Add clip lets you record straight away. Say it once clearly, with a second of quiet before and after.</div>
+  <button class="btn ghost" data-act="script">Copy the script for your speaker</button>
+  ${rows}`;
+};
+
+V.test = () => {
+  const c = cur();
+  return `
+  <h1 style="font-size:30px">Demo</h1>
+  <p class="mute">You’re testing an early version of Bagha. Jump days forward to see how Bagha reacts if you keep going, or if you stop.</p>
+  <button class="btn" data-act="go" data-v="feedback" style="background:#173B2E">Send feedback</button>
+  <div class="card col"><span class="label">PRETEND TODAY IS</span><p class="big" style="font-size:24px">${esc(dayName(c.t))}</p>
+  <p class="mute" style="font-size:14px">${esc(S.name)} · Last lesson: ${S.lastDone == null ? 'none yet' : esc(dayName(S.lastDone))} · Happiness ${c.happy}% · Streak ${c.streak}</p></div>
+  <button class="btn yellow" data-act="go" data-v="lock">Send ${esc(S.name)}’s lesson notification</button>
+  <button class="btn" data-act="skip" data-v="1">Skip to tomorrow</button>
+  <button class="btn ghost" data-act="skip" data-v="2">Skip 2 days</button>
+  <button class="btn ghost" data-act="skip" data-v="5">Skip 5 days</button>
+  <div class="card row between"><div><span class="label">SUBSCRIPTION (DEMO)</span><p style="font-weight:900">${ALL.premium ? (ALL.premium === 'family' ? 'Family pass: everything free' : ALL.premium === 'year' ? 'Yearly, free trial' : 'Monthly') : 'Free: Unit 1 only'}</p></div>
+    ${ALL.premium ? '<button class="chip" data-act="resetsub">Back to free</button>' : '<button class="chip on" data-act="unlock">See paywall</button>'}</div>
+  <button class="btn ghost" data-act="reset" style="border-color:#B3261E;color:#B3261E">Start again from Meet Bagha</button>
+  <p class="mute" style="font-size:13px">Starting again removes every learner on this phone.</p>`;
+};
+
+V.feedback = () => `
+  <div class="row"><button class="x" data-act="go" data-v="test" aria-label="Back"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" stroke="#4A5D54" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></button><h1 style="font-size:30px">Feedback</h1></div>
+  <div class="col center"><div class="pet" style="width:150px;height:150px"><img src="${IMG('talk')}" alt="Bagha listening" style="width:124px"></div>
+  <p class="bubble">What do you think of me?</p></div>
+  <span class="label">HOW MUCH DO YOU LIKE IT?</span>
+  <div class="row" style="justify-content:center;gap:8px">${[1,2,3,4,5].map(n => `<button class="age ${FB.stars >= n ? 'on' : ''}" data-act="star" data-v="${n}" aria-label="${n} out of 5" style="width:56px;min-height:56px;font-size:26px">★</button>`).join('')}</div>
+  <label class="label" for="fbt">WHAT SHOULD WE CHANGE OR ADD?</label>
+  <textarea id="fbt" class="fb" maxlength="1000" placeholder="Anything at all: lessons, Bagha, the words, what you’d pay…">${esc(FB.text)}</textarea>
+  <button class="btn yellow" data-act="sendfb">Send on WhatsApp</button>
+  <button class="btn ghost" data-act="copyfb">Copy my feedback</button>
+  <p class="mute" style="font-size:13px;text-align:center">WhatsApp opens with your message ready. Send it to whoever shared Bagha with you.</p>`;
+// ---------- Ask Bagha ----------
+// Listens in English (the phone's speech recognition), then matches what was heard
+// against the phrases Bagha knows. Sylheti heard by an English listener comes out
+// misspelt, so Sylheti is matched by its consonant 'shape' as well as its spelling.
+let ASK = {listening:false, heard:'', res:null}; let DICT = null; let recog = null;
+const anorm = s => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[’‘`]/g, "'")
+  .replace(/\bwhat's\b/g, 'what is').replace(/\bi'm\b/g, 'i am').replace(/\bdon't\b/g, 'do not').replace(/\bcan't\b/g, 'cannot').replace(/\blet's\b/g, 'let us')
+  .replace(/\bmum's\b/g, 'mums').replace(/\bdad's\b/g, 'dads').replace(/\([^)]*\)/g, ' ').replace(/[^a-z0-9 ]+/g, ' ').replace(/\s+/g, ' ').trim();
+const skel = s => anorm(s).replace(/kh|x|q|ck|c(?!h)/g, 'k').replace(/gh/g, 'g').replace(/ch|sh/g, 's').replace(/ph/g, 'f').replace(/th/g, 't').replace(/dh/g, 'd')
+  .replace(/bh|v|w/g, 'b').replace(/z/g, 'j').replace(/[aeiouyh ]+/g, '').replace(/(.)\1+/g, '$1');
+function lev(a, b) {
+  if (!a.length || !b.length) return Math.max(a.length, b.length);
+  let prev = Array.from({length: b.length + 1}, (_, i) => i);
+  for (let i = 1; i <= a.length; i++) { const row = [i]; for (let j = 1; j <= b.length; j++) row[j] = Math.min(prev[j] + 1, row[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); prev = row; }
+  return prev[b.length];
+}
+const simil = (a, b) => (a || b) ? 1 - lev(a, b) / Math.max(a.length, b.length) : 0;
+const DROP = new Set(['a', 'the', 'in', 'sylheti', 'silheti', 'bengali', 'bangla', 'please', 'word', 'phrase', 'for', 'my']);
+const toks = s => anorm(s).split(' ').filter(w => w && !DROP.has(w));
+function askBank() {
+  const ph = Object.keys(PH).map(id => ({id, en: PH[id].en, alts: [PH[id].en], rom: romOf(id), draft: false}));
+  const have = new Set(ph.map(x => anorm(x.rom)));
+  return ph.concat(XB.filter(x => !have.has(anorm(x.rom)) && (!x.only || !S || x.only === S.track)));
+}
+function scoreSyl(q, x) {
+  const r = x.rom.replace(/…/g, ''), a = anorm(q), b = anorm(r);
+  if (a === b) return 1;
+  const sq = skel(q), sr = skel(r), sound = simil(sq, sr) * (Math.min(sq.length, sr.length) <= 3 ? 0.85 : 1);
+  return 0.5 * simil(a, b) + 0.5 * sound;
+}
+function scoreEn(q, x) {
+  const qt = toks(q); let best = 0;
+  for (const alt of x.alts) {
+    const at = toks(alt); if (!at.length || !qt.length) continue;
+    const both = at.filter(w => qt.includes(w)).length;
+    best = Math.max(best, both / new Set([...at, ...qt]).size, 0.9 * simil(qt.join(' '), at.join(' ')));
+  }
+  return best;
+}
+const LANG = '(?:\\s+in\\s+(?:sylheti|silheti|bengali|bangla|english))?';
+function askIntent(text) {
+  const q = anorm(text).replace(/^(?:hey |hi |ok |okay )?bagha\s*/, '');
+  let m;
+  if ((m = q.match(new RegExp('^(?:what|wat)\\s+(?:does|do|is)\\s+(.+?)\\s+means?' + LANG + '$'))) || (m = q.match(/(?:meaning of|translate)\s+(.+)$/)))
+    return {kind: 'mean', q: m[1]};
+  if ((m = q.match(new RegExp('^how\\s+(?:do|would|can|should)\\s+(?:i|you|we)\\s+say\\s+(.+?)' + LANG + '$'))) || (m = q.match(new RegExp('^how\\s+to\\s+say\\s+(.+?)' + LANG + '$')))
+    || (m = q.match(/^what\s+is\s+(.+?)\s+in\s+(?:sylheti|silheti|bengali|bangla)$/)) || (m = q.match(new RegExp('^say\\s+(.+?)' + LANG + '$'))))
+    return {kind: 'say', q: m[1]};
+  return {kind: 'any', q};
+}
+// Ask Bagha: asks the live server first (lessons + family-checked words + AI), with the offline matcher as a fallback.
+const ASK_URL = 'https://bagha-ask.cultureclashfamily.workers.dev/ask', FREE_ASKS = 5;
+const asksLeft = () => Math.max(0, FREE_ASKS - (ALL.asks && ALL.asks.d === today() ? ALL.asks.n : 0));
+async function askBagha(text) {
+  text = String(text || '').trim(); if (!text || ASK.busy) return;
+  if (!asksLeft()) { ASK.res = {text, limit: true}; ASK.heard = ''; render(); return; }
+  ASK.busy = true; ASK.res = {text, thinking: true}; ASK.heard = ''; render();
+  try {
+    const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), 20000);
+    const r = await fetch(ASK_URL, {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({q: text, track: S.track}), signal: ctl.signal});
+    clearTimeout(t);
+    const j = await r.json();
+    if (!r.ok || !j || j.error) throw new Error('busy');
+    ALL.asks = {d: today(), n: (ALL.asks && ALL.asks.d === today() ? ALL.asks.n : 0) + 1}; save();
+    ASK.busy = false; ASK.res = {text, ai: j};
+    if (j.status === 'unknown' && j.intent !== 'other') { ALL.asked = (ALL.asked || []).filter(a => a.q !== text).concat([{q: text, d: today()}]).slice(-30); save(); }
+    render(); return;
+  } catch (e) { ASK.busy = false; }
+  askOffline(text);
+}
+function askOffline(text) {
+  const it = askIntent(text), bank = askBank();
+  const rank = (fn) => bank.map(x => ({x, s: fn(it.q.replace(/^(?:the word|the phrase)\s+/, ''), x)})).sort((a, b) => b.s - a.s);
+  let kind = it.kind, ranked;
+  if (kind === 'mean') ranked = rank(scoreSyl);
+  else if (kind === 'say') ranked = rank(scoreEn);
+  else { const a = rank(scoreSyl), b = rank(scoreEn); if (a[0].s >= b[0].s) { kind = 'mean'; ranked = a; } else { kind = 'say'; ranked = b; } }
+  const top = ranked[0];
+  if (top.s >= 0.62) ASK.res = {text, kind, x: top.x};
+  else if (top.s >= 0.4) ASK.res = {text, kind, maybe: ranked.slice(0, 3).filter(r => r.s >= 0.3 && r.s >= top.s - 0.12).map(r => r.x)};
+  else {
+    ASK.res = {text, kind, none: true};
+    ALL.asked = (ALL.asked || []).filter(a => a.q !== text).concat([{q: text, d: today()}]).slice(-30); save();
+  }
+  ASK.heard = ''; render();
+}
+function askAnswer(r) {
+  const x = r.x;
+  const line = r.kind === 'mean' ? `“${esc(withName(x.rom))}” means “${esc(withName(x.en))}”` : `Say “${esc(withName(x.rom))}”`;
+  const sub = r.kind === 'mean' ? '' : `<p class="mute" style="text-align:center;margin-top:-4px">for “${esc(withName(x.en))}”</p>`;
+  return `<div class="col center" style="gap:12px">${bagha('talk', 'Bagha answering', 150)}<p class="bubble" style="font-size:22px;text-align:center">${line}</p></div>${sub}
+    ${x.id && hasAudio(x.id) ? hearBtn(x.id, 'Hear it') + hearBtn(x.id, 'Hear it slowly', true, 'ghost') : `<p class="mute" style="text-align:center;font-size:13px">No recording of this one yet</p>`}
+    ${x.draft ? '<p class="mute" style="text-align:center;font-size:13px">New word: the family hasn’t checked this spelling yet</p>' : ''}`;
+}
+V.ask = () => {
+  const r = ASK.res, canTalk = !!(DICT || window.SpeechRecognition || window.webkitSpeechRecognition);
+  const asked = (ALL.asked || []).slice(-5).reverse();
+  let body;
+  const ai = r && r.ai, known = ai && ai.status !== 'unknown' && ai.rom;
+  const BADGE = {checked: ['✓ Checked by the family', 'var(--mint)', 'var(--green-d)'], draft: ['New word · not checked yet', '#FFF1C9', '#5A3A10'], guess: ['Bagha’s best guess · not checked yet', '#FFF1C9', '#5A3A10']};
+  if (ASK.listening) body = `<div class="col center" style="gap:8px">${bagha('talk', 'Bagha listening', 150)}<p class="bubble" style="font-size:20px">I’m listening…</p></div>`;
+  else if (r && r.thinking) body = `<div class="col center" style="gap:8px">${bagha('talk', 'Bagha thinking', 150)}<p class="bubble" style="font-size:20px">Hmm, let me think…</p></div>`;
+  else if (r && r.limit) body = `<div class="col center" style="gap:8px">${bagha('waiting', 'Bagha', 140)}<p class="bubble" style="font-size:20px;text-align:center">That’s your ${FREE_ASKS} questions for today! Ask me more tomorrow.</p></div>`;
+  else if (ai && !known) body = `<div class="col center" style="gap:8px">${bagha('sad', 'Bagha unsure', 130)}<p class="bubble" style="font-size:20px;text-align:center">${ai.intent === 'other' ? 'I only know about Sylheti words!' : 'I don’t know that one yet! Try asking another way.'}</p></div>`;
+  else if (ai) { const b = BADGE[ai.status]; body = askAnswer({kind: ai.intent === 'mean' ? 'mean' : 'say', x: {rom: ai.rom, en: ai.en, id: ai.id}})
+    + (b ? `<div class="row" style="justify-content:center"><span style="background:${b[1]};color:${b[2]};font-weight:800;font-size:13px;padding:6px 12px;border-radius:999px">${b[0]}</span></div>` : '')
+    + (ai.note ? `<p class="mute" style="text-align:center;font-size:14px">${esc(ai.note)}</p>` : ''); }
+  else if (!r) body = `<div class="col center" style="gap:8px">${bagha('happy', 'Bagha', 150)}<p class="bubble" style="font-size:20px;text-align:center">Ask me what a word means, or how to say something!</p></div>`;
+  else if (r.x) body = askAnswer(r);
+  else if (r.maybe) body = `<div class="col center" style="gap:8px">${bagha('waiting', 'Bagha thinking', 130)}<p class="bubble" style="font-size:20px">Did you mean…</p></div>
+    ${r.maybe.map((x, i) => `<button class="btn ghost" data-act="askpick" data-v="${i}" style="justify-content:space-between"><span class="rom">${esc(withName(x.rom))}</span><span class="mute" style="font-size:14px">${esc(withName(x.en))}</span></button>`).join('')}`;
+  else body = `<div class="col center" style="gap:8px">${bagha('sad', 'Bagha unsure', 130)}<p class="bubble" style="font-size:20px;text-align:center">I don’t know that one yet! I’ve saved it so my family can teach me.</p></div>`;
+  return `
+  <h1 style="font-size:30px">Ask Bagha</h1>
+  ${r && !ASK.listening ? `<p class="mute" style="text-align:center">You asked: “${esc(r.text)}”</p>` : ''}
+  ${body}
+  <p class="heard" id="askheard">${esc(ASK.heard)}</p>
+  ${canTalk ? `<button class="mic ${ASK.listening ? 'on' : ''}" data-act="mic" aria-label="${ASK.listening ? 'Stop listening' : 'Ask out loud'}"><svg width="40" height="40" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="12" rx="3" fill="currentColor"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg></button>
+  <p class="mute" style="text-align:center;font-size:13px;margin-top:-4px">${ASK.listening ? 'Tap to stop' : 'Tap and ask out loud'}</p>` : `<p class="mute" style="text-align:center;font-size:13px">Talking to Bagha doesn’t work in this browser. Type instead.</p>`}
+  <p style="text-align:center;font-size:13px;font-weight:800;color:${asksLeft() ? 'var(--mute)' : 'var(--orange)'}">${asksLeft() ? `${asksLeft()} of ${FREE_ASKS} free questions left today` : 'No questions left today. More tomorrow!'}</p>
+  <div class="askin"><input id="askq" type="text" placeholder="Or type: What does kita khobor mean?" autocomplete="off" maxlength="120"><button class="chip on" data-act="askgo">Ask</button></div>
+  <div class="row" style="flex-wrap:wrap;gap:8px;justify-content:center">
+    <button class="chip" data-act="askex" data-v="What does kita khobor mean?">What does kita khobor mean?</button>
+    <button class="chip" data-act="askex" data-v="How do I say water?">How do I say water?</button>
+    <button class="chip" data-act="askex" data-v="How do I say I love you?">How do I say I love you?</button>
+  </div>
+  ${asked.length ? `<div class="card col" style="gap:6px"><span class="label">BAGHA IS STILL LEARNING</span>${asked.map(a => `<p style="font-weight:700">“${esc(a.q)}”</p>`).join('')}<p class="mute" style="font-size:12px">Questions Bagha couldn’t answer. ${OWNER ? 'Add them to the catalogue and record them in Studio.' : 'The family will add them.'}</p></div>` : ''}`;
+};
+function askListenStart() {
+  ASK.heard = ''; ASK.res = null; let said = '';
+  if (DICT) {
+    ASK.listening = true; render();
+    DICT.start().catch(err => { ASK.listening = false; render(); toast(err && err.message === 'not_granted' ? 'Microphone not allowed. Type instead.' : 'Could not start listening'); });
+    return;
+  }
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) { toast('Talking doesn’t work here. Type instead.'); return; }
+  try {
+    recog = new SR(); recog.lang = 'en-GB'; recog.interimResults = true; recog.maxAlternatives = 1;
+    recog.onresult = ev => { let fin = '', part = ''; for (const r of ev.results) (r.isFinal ? (fin += r[0].transcript) : (part += r[0].transcript)); said = fin || part; ASK.heard = said; const h = document.getElementById('askheard'); if (h) h.textContent = said; };
+    recog.onerror = ev => { if (ev.error === 'not-allowed' || ev.error === 'service-not-allowed') toast('Microphone not allowed. Type instead.'); };
+    recog.onend = () => { ASK.listening = false; recog = null; if (said.trim()) askBagha(said); else { ASK.heard = ''; render(); } };
+    recog.start(); ASK.listening = true; render();
+  } catch (e) { ASK.listening = false; toast('Could not start listening'); render(); }
+}
+function askListenStop() {
+  if (DICT) { DICT.stop().catch(() => {}); return; }
+  if (recog) { try { recog.stop(); } catch (e) {} }
+}
+let DICT_TEXT = '';
+(async () => {
+  try { DICT = window.claude && window.claude.use ? await window.claude.use('dictation') : null; } catch (e) { DICT = null; }
+  if (!DICT) return;
+  DICT.onPartial(({text}) => { ASK.heard = (DICT_TEXT + ' ' + text).trim(); const h = document.getElementById('askheard'); if (h) h.textContent = ASK.heard; });
+  DICT.onFinal(({text}) => { DICT_TEXT = (DICT_TEXT + ' ' + text).trim(); ASK.heard = DICT_TEXT; const h = document.getElementById('askheard'); if (h) h.textContent = ASK.heard; });
+  DICT.onState(({state}) => {
+    if (state === 'listening') { DICT_TEXT = ''; return; }
+    if (state === 'idle' && ASK.listening) { ASK.listening = false; const t = DICT_TEXT || ASK.heard; DICT_TEXT = ''; if (t.trim()) askBagha(t); else render(); }
+  });
+  if (view === 'ask') render();
+})();
+
+let OWNER = false; // only the app's owner (you) sees Studio
+let FB = {stars:0, text:''};
+let lastKey = '';
+function render() {
+  const key = view + (L ? ':' + L.i : '');
+  const arrived = key !== lastKey;
+  if (arrived) { seed++; lastKey = key; }
+  if (!S && !['meet', 'care', ...OBSTEPS].includes(view)) view = 'meet';
+  const fn = V[view] || V.home;
+  app.innerHTML = fn();
+  app.classList.toggle('has-cta', !!app.querySelector('.cta'));
+  app.classList.toggle('has-bar', !!app.querySelector('.ctabar'));
+  if (view === 'studio' && !OWNER) view = 'home';
+  document.getElementById('t-studio').hidden = !OWNER;
+  const showTabs = ['home', 'path', 'ask', 'studio', 'league', 'test', 'streak', 'feedback'].includes(view);
+  tabs.style.display = showTabs ? '' : 'none';
+  document.body.classList.toggle('tabs-on', showTabs);
+  document.body.dataset.view = view === 'first' && OB && OB.said ? 'firstsaid' : view;
+  document.body.classList.toggle('pwt', view === 'paywall' && !!PW.taster);
+  const extra = app.querySelector('.ctabar') ? 150 : app.querySelector('.cta') ? 90 : 0; // room to scroll past the pinned buttons
+  app.style.paddingBottom = `calc(${(showTabs ? 96 : 24) + extra}px + env(safe-area-inset-bottom))`;
+  // Onboarding screens are exactly one screen tall: leave only the room the pinned buttons take.
+  if (['meet', 'care', 'handover', 'kidhello', 'handback', ...OBSTEPS].includes(view) || (view === 'paywall' && PW.taster)) { const cb = app.querySelector('.ctabar'); if (cb) app.style.paddingBottom = Math.max(0, innerHeight - cb.getBoundingClientRect().top) + 'px'; }
+  for (const b of tabs.querySelectorAll('button')) b.classList.toggle('on', b.dataset.v === (view === 'streak' ? 'home' : view));
+}
+
+const shuffle = a => a.slice().sort(() => Math.random() - .5);
+const words = id => sayOf(id).replace(/[?!.,]/g, '').split(/\s+/).filter(Boolean);
+// Taster lesson at the end of onboarding: the first three phrases of the path, said aloud, then a quick quiz.
+// It counts as lesson 1, then goes straight to the paywall while Bagha is celebrating.
+function startTaster() {
+  const les = LESSONS[S.track][0], ids = les.ids.slice(0, 3);
+  const pool = Object.keys(PH).filter(k => PH[k].track === S.track);
+  const others = id => shuffle(pool.filter(k => k !== id && PH[k].en !== PH[id].en)).slice(0, 2);
+  const steps = [];
+  ids.forEach(id => steps.push({k:'listen', id}, {k:'say', id}));
+  shuffle(ids).forEach(id => steps.push({k:'match', id, opts: shuffle([id, ...others(id)])}));
+  L = {practice:false, taster:true, handed: !!(OB && OB.handed), chat:null, track:S.track, title:les.t, ids, steps, i:0, taps:0, pick:null, built:[], checked:null, score:0, qs:ids.length};
+  view = 'lesson'; render(); window.scrollTo(0, 0);
+}
+function startLesson(idx) {
+  if (lessonLocked(idx != null ? idx : lessonNo())) { openPaywall('home'); return; }
+  const ls = LESSONS[S.track], practice = idx != null, n = practice ? idx : lessonNo(), les = ls[n % ls.length];
+  const pool = Object.keys(PH).filter(k => PH[k].track === S.track);
+  const learned = ls.slice(0, Math.min(n, ls.length)).flatMap(l => l.ids).filter(k => !les.ids.includes(k));
+  const others = (id, key) => shuffle(pool.filter(k => k !== id && PH[k][key] !== PH[id][key])).slice(0, 2);
+  const match = id => ({k:'match', id, opts: shuffle([id, ...others(id, 'en')])});
+  const pickrom = id => ({k:'pickrom', id, opts: shuffle([id, ...others(id, 'rom')])});
+  const build = id => { const w = words(id); if (w.length < 2) return pickrom(id);
+    const extra = shuffle(pool.filter(k => k !== id).flatMap(words).filter(x => !w.includes(x)))[0];
+    return {k:'build', id, tiles: shuffle(extra ? [...w, extra] : w)}; };
+  const steps = [];
+  if (les.kind === 'chat') {
+    les.lines.forEach(([who, id]) => steps.push(who === 'them' ? {k:'chat', who, id} : {k:'chat', who, id, opts: shuffle([id, ...others(id, 'rom')])}));
+  } else {
+    // hear and say each phrase, then a quiz: pick what each one means
+    les.ids.forEach(id => steps.push({k:'listen', id}, {k:'say', id}));
+    shuffle(les.ids).forEach(id => steps.push(match(id)));
+  }
+  L = {practice, chat: les.kind === 'chat' ? les : null, track:S.track, title:les.t, ids:les.ids, steps, i:0, taps:0, pick:null, built:[], checked:null, score:0, qs:steps.filter(x => x.opts || x.k === 'build').length};
+  view = 'lesson'; render(); window.scrollTo(0, 0);
+}
+
+function readFile(id, file) {
+  if (!file) return;
+  if (!/^audio\/|^video\/mp4/.test(file.type || 'audio/')) { toast('Please pick an audio clip'); return; }
+  if (file.size > 900000) { toast('That clip is too long. Keep it under about 10 seconds.'); return; }
+  const fr = new FileReader();
+  fr.onload = async () => { await saveRec(id, {audio: fr.result, mime: file.type || 'audio/mp4'}); toast('Clip saved'); render(); };
+  fr.onerror = () => toast('Could not read that file');
+  fr.readAsDataURL(file);
+}
+
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-act]'); if (!b || b.disabled) return;
+  const a = b.dataset.act, v = b.dataset.v;
+  if (a === 'tab' || a === 'go') { if (view === 'ask' && ASK.listening) askListenStop(); view = v; render(); window.scrollTo(0, 0); }
+  else if (a === 'askopen') { ASK = {listening:false, heard:'', res:null}; view = 'ask'; render(); window.scrollTo(0, 0); }
+  else if (a === 'mic') { if (ASK.listening) askListenStop(); else askListenStart(); }
+  else if (a === 'askgo') { const i = document.getElementById('askq'); askBagha(i && i.value); }
+  else if (a === 'askex') { askBagha(v); }
+  else if (a === 'askpick') { const x = ASK.res && ASK.res.maybe && ASK.res.maybe[Number(v)]; if (x) { ASK.res = {text: ASK.res.text, kind: ASK.res.kind, x}; render(); } }
+  else if (a === 'ob') { OB = {track:null, gender:'', age:'', name:'', why:[], level:'', goal:'', remind:'', pid:null, said:false}; view = v; render(); window.scrollTo(0, 0); }
+  else if (a === 'obwho') { const t = (v === 'boy' || v === 'girl') ? 'kids' : 'adults'; if (OB.track !== t) { OB.age = ''; OB.why = []; OB.level = ''; OB.remind = ''; } OB.track = t; OB.gender = v; render(); setTimeout(() => { view = 'name'; render(); const i = document.getElementById('nm'); if (i) i.focus(); }, 200); }
+  else if (a === 'obage') { OB.age = v; render(); setTimeout(() => { view = 'why'; render(); window.scrollTo(0, 0); }, 250); }
+  else if (a === 'obwhy') { OB.why = OB.why.includes(v) ? OB.why.filter(x => x !== v) : OB.why.concat(v); render(); }
+  else if (a === 'obwhygo') { view = 'level'; render(); window.scrollTo(0, 0); }
+  else if (a === 'oblevel') { OB.level = v; render(); setTimeout(() => { view = 'goal'; render(); window.scrollTo(0, 0); }, 250); }
+  else if (a === 'obgoal') { OB.goal = v; render(); }
+  else if (a === 'obremind') { OB.remind = v; render(); }
+  else if (a === 'obgoalgo') {
+    const info = {name: OB.name.trim(), age: OB.age, track: OB.track, gender: OB.gender, why: OB.why.slice(), level: OB.level, goal: OB.goal, remind: OB.remind};
+    let p = OB.pid && ALL.profiles.find(x => x.id === OB.pid);
+    if (p) Object.assign(p, info); else { p = Object.assign(fresh(), info, {startDay: today()}); ALL.profiles.push(p); OB.pid = p.id; }
+    S = p; save(); view = 'plan'; render(); window.scrollTo(0, 0);
+  }
+  else if (a === 'obfirst') { if (isKid()) { view = 'handover'; render(); window.scrollTo(0, 0); } else startTaster(); }
+  else if (a === 'kidhere') { view = 'kidhello'; render(); window.scrollTo(0, 0); }
+  else if (a === 'kidaway') { OB.handed = false; startTaster(); }
+  else if (a === 'kidgo') { OB.handed = true; startTaster(); }
+  else if (a === 'grownup') { openPaywall('home', 'home'); PW.taster = true; PW.gate = {a: 3 + Math.floor(Math.random() * 6), b: 4 + Math.floor(Math.random() * 5), entry: true}; render(); setTimeout(() => { const i = document.getElementById('gateans'); if (i) i.focus(); }, 50); }
+  else if (a === 'obsaid') { OB.said = true; render(); window.scrollTo(0, 0); }
+  else if (a === 'obdone') { OB = null; view = 'home'; render(); window.scrollTo(0, 0); }
+  else if (a === 'replay') { startLesson(Number(v)); }
+  else if (a === 'waitmsg') { toast('Your next lesson unlocks tomorrow. Bagha says: see you then!'); }
+  else if (a === 'lockmsg') { toast('Finish the lessons before this one to unlock it'); }
+  else if (a === 'obpay') { OB = null; if (ALL.premium) { view = 'intro'; render(); } else openPaywall('intro'); }
+  else if (a === 'finish') { if (!ALL.premium && !ALL.pwSeen) { ALL.pwSeen = true; save(); openPaywall('home'); } else { view = 'home'; render(); window.scrollTo(0, 0); } }
+  else if (a === 'plan') { PW.plan = v; render(); }
+  else if (a === 'trial') { PW.gate = {a: 3 + Math.floor(Math.random() * 6), b: 4 + Math.floor(Math.random() * 5)}; render(); setTimeout(() => { const i = document.getElementById('gateans'); if (i) i.focus(); }, 50); }
+  else if (a === 'gateno') { if (PW.gate && PW.gate.entry) { PW.gate = null; view = 'handback'; render(); return; } PW.gate = null; render(); }
+  else if (a === 'gateok') {
+    const i = document.getElementById('gateans'); const ok = i && Number(i.value) === PW.gate.a * PW.gate.b;
+    if (!ok) { toast('Not quite. Ask a grown-up to help.'); return; }
+    if (PW.gate.entry) { PW.gate = null; OB = null; render(); window.scrollTo(0, 0); return; }
+    ALL.premium = PW.plan; save(); PW.gate = null; toast(PW.plan === 'year' ? 'Free trial started (demo, no payment taken)' : 'Subscribed (demo, no payment taken)');
+    view = PW.next; render(); window.scrollTo(0, 0);
+  }
+  else if (a === 'pwclose') { view = PW.close; render(); window.scrollTo(0, 0); }
+  else if (a === 'restore') { toast(ALL.premium ? 'Your subscription is already active' : 'No subscription found on this account'); }
+  else if (a === 'toastmsg') { toast(v); }
+  else if (a === 'unlock') { openPaywall(view === 'test' ? 'home' : 'intro', 'home'); }
+  else if (a === 'resetsub') { ALL.premium = false; ALL.pwSeen = false; save(); render(); toast('Back to the free version'); }
+  else if (a === 'star') { FB.stars = Number(v); render(); }
+  else if (a === 'sendfb' || a === 'copyfb') {
+    const ta = document.getElementById('fbt'); if (ta) FB.text = ta.value;
+    const learner = S ? (S.track === 'kids' ? 'Child' : 'Grown-up') + (S.age ? ', ' + S.age : '') : 'not set up';
+    const msg = `Bagha app feedback\nRating: ${FB.stars ? FB.stars + '/5' : 'not given'}\nLearner: ${learner}\nLessons done: ${S ? S.done.length : 0}\n\n${FB.text.trim() || '(no comments)'}`;
+    if (a === 'sendfb') window.open('https://wa.me/?text=' + encodeURIComponent(msg), '_blank', 'noopener');
+    else { try { navigator.clipboard.writeText(msg).then(() => toast('Copied. Paste it in a message.'), () => toast('Couldn’t copy on this phone')); } catch (e) { toast('Couldn’t copy on this phone'); } }
+  }
+  else if (a === 'obback') { const i = OBSTEPS.indexOf(view); if (view === 'first' && OB.said) { OB.said = false; render(); return; } view = i > 0 ? OBSTEPS[i - 1] : (ALL.profiles.length ? 'learners' : 'care'); render(); window.scrollTo(0, 0); }
+  else if (a === 'obname') { const nm = (OB.name || '').trim(); if (!nm) return; OB.name = nm; view = 'age'; render(); window.scrollTo(0, 0); }
+  else if (a === 'switch') { S = ALL.profiles.find(p => p.id === v) || S; save(); view = 'home'; render(); window.scrollTo(0, 0); toast('Now learning: ' + S.name); }
+  else if (a === 'notif') { view = cur().doneToday ? 'home' : 'intro'; render(); window.scrollTo(0, 0); }
+  else if (a === 'start') startLesson();
+  else if (a === 'play') play(v, false);
+  else if (a === 'slow') play(v, true);
+  else if (a === 'said') { L.taps = Math.min(3, L.taps + 1); render(); }
+  else if (a === 'build') { L.built.push(Number(v)); render(); }
+  else if (a === 'unbuild') { L.built.splice(Number(v), 1); render(); }
+  else if (a === 'check') { const st = L.steps[L.i]; L.checked = L.built.map(ti => st.tiles[ti]).join(' ').toLowerCase() === words(st.id).join(' ').toLowerCase(); if (L.checked) L.score++; render(); }
+  else if (a === 'pick') { L.pick = v; if (v === L.steps[L.i].id) L.score++; render(); }
+  else if (a === 'next') {
+    if (L.i < L.steps.length - 1) { L.i++; L.taps = 0; L.pick = null; L.built = []; L.checked = null; render(); window.scrollTo(0, 0); }
+    else if (L.taster) { lastResult = complete(); ALL.pwSeen = true; save(); if (L.handed && !ALL.premium) { view = 'handback'; render(); window.scrollTo(0, 0); return; } OB = null; if (ALL.premium) { view = 'done'; render(); } else { openPaywall('home', 'home'); PW.taster = true; render(); } window.scrollTo(0, 0); }
+    else { lastResult = complete(); view = 'done'; render(); window.scrollTo(0, 0); }
+  }
+  else if (a === 'quit') { if (L && L.taster && OB) { view = 'plan'; L = null; render(); return; } view = 'home'; L = null; render(); }
+  else if (a === 'ltab') { leagueTab = v; render(); }
+  else if (a === 'skip') { ALL.offset += Number(v); save(); toast('Skipped ' + v + ' day' + (v === '1' ? '' : 's')); render(); }
+  else if (a === 'reset') { ALL = {offset:0, active:null, profiles:[]}; S = null; save(); view = 'meet'; render(); }
+  else if (a === 'unrec') { saveRec(v, {audio: null, mime: null}).then(render); }
+  else if (a === 'script') {
+    const txt = 'Bagha recording script\nSay each phrase once, clearly, the way your family says it. Leave a second of quiet before and after.\n\n' +
+      Object.keys(PH).map((id, i) => (i + 1) + '. ' + PH[id].en + ' (' + PH[id].when + ')\n   Say: ' + romOf(id)).join('\n');
+    navigator.clipboard.writeText(txt).then(() => toast('Script copied'), () => toast('Copy did not work here'));
+  }
+});
+document.addEventListener('input', e => {
+  if (e.target.id === 'fbt') FB.text = e.target.value;
+  if (e.target.id === 'nm') {
+    OB.name = e.target.value; const n = e.target.value.trim();
+    document.getElementById('hi').textContent = n ? 'Hi ' + n + '!' : 'Hi there!';
+    document.getElementById('nmgo').disabled = !n;
+  }
+});
+document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'nm') document.getElementById('nmgo').click(); if (e.key === 'Enter' && e.target.id === 'askq') askBagha(e.target.value); });
+document.addEventListener('change', e => {
+  const f = e.target.closest('[data-file]'); if (f) { readFile(f.dataset.file, f.files[0]); return; }
+  const r = e.target.closest('[data-rom]');
+  if (r) { const val = r.value.trim(); saveRec(r.dataset.rom, {rom: val && val !== PH[r.dataset.rom].rom ? val : null}).then(() => toast('Spelling saved')); }
+});
+
+// Onboarding demo: start at any step with sample answers filled in, saving nothing.
+function startDemo(step) {
+  DEMO = true; ALL = {offset:0, active:null, profiles:[], premium:false}; S = null;
+  const order = ['meet', 'care', ...OBSTEPS, 'handover', 'kidhello', 'taster', 'handback', 'tpay']; const at = Math.max(0, order.indexOf(step));
+  OB = {track:'adults', gender:'man', name:'Sam', age:'25–34', why:['inlaws', 'kids'], level:'few', goal:'5', remind:'Evening · 7pm', pid:null, said:false};
+  if (at <= order.indexOf('who')) OB = {track:null, gender:'', age:'', name:'', why:[], level:'', goal:'', remind:'', pid:null, said:false};
+  if (at >= order.indexOf('plan')) { const p = Object.assign(fresh(), {name: OB.name, age: OB.age, track: OB.track, gender: OB.gender, why: OB.why, level: OB.level, goal: OB.goal, remind: OB.remind, startDay: today()}); ALL.profiles.push(p); S = p; OB.pid = p.id; }
+  if (['handover', 'kidhello', 'handback'].includes(step)) {
+    OB = {track:'kids', gender:'boy', name:'Ibby', age:'7–8', why:['elders'], level:'few', goal:'5', remind:'After school · 4pm', pid:null, said:false};
+    S = Object.assign(fresh(), {name:'Ibby', age:'7–8', track:'kids', gender:'boy', why:OB.why, level:OB.level, goal:OB.goal, remind:OB.remind, startDay: today()}); ALL.profiles = [S]; OB.pid = S.id;
+    if (step === 'handback') { OB.handed = true; startTaster(); L.score = 3; lastResult = complete(); }
+    view = step; render(); window.scrollTo(0, 0); return;
+  }
+  if (step === 'taster') { startTaster(); return; }
+  if (step === 'tpay') { startTaster(); L.score = 3; lastResult = complete(); openPaywall('home', 'home'); PW.taster = true; render(); return; }
+  view = order[at]; render(); window.scrollTo(0, 0);
+}
+if (location.hash === '#onboarding') startDemo('meet'); else render();
+(async () => {
+  try {
+    const em = window.claude && window.claude.use ? await window.claude.use('embed') : null;
+    if (!em) return;
+    const go = i => { if (i && i.demo === 'onboarding') startDemo(typeof i.step === 'string' ? i.step : 'meet'); };
+    go(em.input()); em.onInput(go);
+  } catch (e) {}
+})();
+
+// Only the owner (and editors) see Studio.
+(async () => {
+  try { const user = window.claude && window.claude.use ? await window.claude.use('user') : null;
+    OWNER = !!(user && ((await user.isOwner()) || (await user.canEdit()))); } catch (e) { OWNER = false; }
+  render();
+})();
+// Shared storage for recordings, when this view offers it.
+(async () => {
+  try { db = window.claude && window.claude.use ? await window.claude.use('db') : null; } catch (e) { db = null; }
+  if (!db) return;
+  store = 'shared';
+  try {
+    db.collection('phrases').onSnapshot(snap => {
+      const m = {}; for (const d of snap.docs) { const k = d.id || (d.ref && d.ref.id); if (k && PH[k]) m[k] = d.data(); }
+      if (snap.docs.length || !(snap.metadata && snap.metadata.fromCache)) REC = m;
+      const typing = document.activeElement && document.activeElement.matches('input[type=text], textarea');
+      if (!typing) render();
+    }, () => { store = 'local'; });
+  } catch (e) { store = 'local'; }
+  if (view === 'studio') render();
+})();
+}
+</script>
+</body>
+</html>
