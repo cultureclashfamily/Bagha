@@ -863,7 +863,7 @@ V.plan = () => {
     <div><p class="label">BAGHA’S PLAN FOR ${obName().toUpperCase()}</p><h1 style="font-size:26px;line-height:1.1">In 4 weeks, ${isKid() ? obName() + ' will' : 'you’ll'}…</h1></div></div>
   <div class="card col tight" style="gap:7px">${outs.map(o => `<p class="row" style="gap:9px;font-weight:800;font-size:14px;line-height:1.25"><span class="obtick on sm">✓</span>${o}</p>`).join('')}</div>
   <div class="col" style="gap:4px"><p class="label">${isKid() ? obName().toUpperCase() + '’S REMINDER' : 'YOUR REMINDER'} · ${esc(OB.remind).toUpperCase()}</p>
-    <div class="notif sm"><span class="appicon"><img src="img/face.webp" alt=""></span>
+    <div class="notif sm"><span class="appicon"><img src="img/app-icon-96.png" alt=""></span>
       <span class="col" style="gap:1px;flex:1"><span class="row between"><span class="label" style="color:#4A5D54">BAGHA</span><span class="label" style="font-weight:700">now</span></span>
       <span style="font-weight:900;font-size:15px">${obName()}, Bagha’s waiting for you!</span><span style="font-size:14px">Your ${OB.goal}-minute lesson is ready. Don’t upset Bagha!</span></span></div></div>
   <div class="card col tight" style="gap:6px"><div class="row between"><span class="label">YOUR FAMILY LEAGUE</span><span class="mute" style="font-size:12px">Sample names</span></div>
@@ -901,7 +901,7 @@ V.lock = () => {
     <p style="font-weight:800;font-size:18px">${esc(d.toLocaleDateString('en-GB', {weekday:'long', day:'numeric', month:'long'}))}</p>
     <p class="clock">${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}</p>
     <button class="notif" data-act="notif">
-      <span class="appicon"><img src="img/face.webp" alt=""></span>
+      <span class="appicon"><img src="img/app-icon-96.png" alt=""></span>
       <span class="col" style="gap:2px;flex:1"><span class="row between"><span class="label" style="color:#4A5D54">BAGHA</span><span class="label" style="font-weight:700">now</span></span>
       <span style="font-weight:900;font-size:16px">${esc(nt.t)}</span><span style="font-size:15px">${esc(nt.b)}</span></span>
     </button>
