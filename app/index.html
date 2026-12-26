@@ -1170,7 +1170,7 @@ const openPaywall = (next, close) => { PW = {plan: 'year', next: next || 'home',
 const PERKS = ['Every lesson, with new ones added every week', 'Up to 5 family members, one price', 'Bagha’s moods, streaks and daily scores', 'Real family voices, not robots'];
 V.paywall = () => {
   const yr = PW.plan === 'year';
-  const terms = `<p class="mute" style="font-size:12px;text-align:center">${yr ? 'Free for 7 days, then £39.99 a year.' : '£5.99 a month.'} Renews automatically until you cancel. Cancel any time in your phone’s subscription settings.</p>
+  const terms = `<p class="mute" style="font-size:12px;text-align:center">${yr ? 'Free for 7 days, then £39.99 a year.' : '£7.99 a month.'} Renews automatically until you cancel. Cancel any time in your phone’s subscription settings.</p>
   <div class="row" style="justify-content:center;gap:16px;font-size:13px"><button class="linkbtn" data-act="restore">Restore purchases</button><button class="linkbtn" data-act="toastmsg" data-v="Terms page goes here">Terms</button><button class="linkbtn" data-act="toastmsg" data-v="Privacy policy goes here">Privacy</button></div>`;
   const plan = (id, title, price, sub, badge) => `<button class="plan ${PW.plan === id ? 'on' : ''}" data-act="plan" data-v="${id}" aria-pressed="${PW.plan === id}">
       ${badge ? `<span class="badge">${badge}</span>` : ''}
@@ -1201,8 +1201,8 @@ V.paywall = () => {
   ${PW.taster ? `<div class="famrow"><div class="famav"><span style="background:${PCOL[S.gender] || PCOL.boy}"><img src="${IMG('face')}" alt=""></span>${['woman', 'man', 'girl', 'boy', 'woman'].map(g => `<span style="background:${PCOL[g]}">+</span>`).join('')}</div>
     <p><b>Add up to 5 family members</b>,<br>all on one plan.</p></div>` : `<div class="card col" style="gap:10px">${PERKS.map(t => `<div class="row" style="gap:10px"><span class="obtick on sm">✓</span><span style="font-weight:800">${t}</span></div>`).join('')}</div>`}
   ${PW.taster ? '<div class="plans2">' : ''}${plan('year', 'Yearly', '£39.99', '7 days free, then £3.33 a month', 'BEST VALUE')}
-  ${plan('month', 'Monthly', '£5.99', PW.taster ? 'No free trial' : 'Billed every month, no free trial', '')}${PW.taster ? '</div>' : ''}
-  <div class="ctabar"><button class="btn yellow" data-act="trial">${yr ? 'Start 7-day free trial' : 'Subscribe for £5.99 a month'}</button>
+  ${plan('month', 'Monthly', '£7.99', PW.taster ? 'No free trial' : 'Billed every month, no free trial', '')}${PW.taster ? '</div>' : ''}
+  <div class="ctabar"><button class="btn yellow" data-act="trial">${yr ? 'Start 7-day free trial' : 'Subscribe for £7.99 a month'}</button>
   ${PW.taster ? '' : `<button class="btn ghost" data-act="pwclose">${PW.close === 'intro' ? 'Maybe later, try a free lesson' : 'Maybe later'}</button>`}${PW.taster ? terms : ''}</div>
   ${PW.taster ? '' : terms}
   ${gate}`;
