@@ -56,8 +56,13 @@ p{margin:0;line-height:1.4}
   <img class="bv" src="../img/celebrate-anim.webp" alt="Bagha jumping for joy" width="140" height="140">
   <h1>Bagha is coming to Android</h1>
   <p>The Play Store app is days away. Start learning now with lesson 1, free in your browser.</p>
-  <a class="btn" id="soonbtn" href="../app/">Try lesson 1 free</a>
-  <p style="font-size:15px;font-weight:700">Follow Culture Clash Family and we’ll tell you the moment it’s live.</p>
+  <form class="card" id="wl" style="width:100%;box-sizing:border-box">
+    <label for="wlemail" style="display:block;margin-bottom:10px">Get an email the day it’s live</label>
+    <input id="wlemail" type="email" required autocomplete="email" inputmode="email" placeholder="you@email.com" style="width:100%;box-sizing:border-box;padding:15px 16px;border-radius:14px;border:0;font:700 17px Nunito,system-ui,sans-serif;color:#3B2314">
+    <button class="btn" type="submit" style="margin-top:12px;border:0;cursor:pointer;font:inherit">Tell me when it’s live</button>
+    <p id="wlmsg" style="font-size:13px;font-weight:700;margin:10px 0 0;opacity:.9">For grown-ups. We’ll email you when Bagha is on Android, plus the odd bit of Bagha news. Unsubscribe any time. <a href="../privacy/" style="color:#fff">Privacy</a></p>
+  </form>
+  <a class="btn ghost" id="soonbtn" href="../app/">Try lesson 1 free while you wait</a>
 </div>
 
 <script>
@@ -70,6 +75,20 @@ p{margin:0;line-height:1.4}
     document.getElementById('go').hidden = true;
     document.getElementById('soon').hidden = false;
     if (S.preview) document.getElementById('soonbtn').href = '../' + S.preview;
+    const f = document.getElementById('wl'), msg = document.getElementById('wlmsg');
+    f.onsubmit = async e => {
+      e.preventDefault();
+      const b = f.querySelector('button'); b.disabled = true; b.textContent = 'Saving…';
+      const src = new URLSearchParams(location.search).get('s') || (inApp ? 'inapp' : 'web');
+      try {
+        const r = await fetch('https://bagha-ask.cultureclashfamily.workers.dev/waitlist', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: document.getElementById('wlemail').value, platform: 'android', src }) });
+        if (!r.ok) throw new Error((await r.json().catch(() => ({}))).error || 'failed');
+        f.innerHTML = '<p style="margin:0">You’re on the list! We’ll email you the day Bagha lands on Android.</p>';
+      } catch (err) {
+        b.disabled = false; b.textContent = 'Tell me when it’s live';
+        msg.textContent = err.message === 'bad_email' ? 'That email doesn’t look right. Check it and try again.' : 'That didn’t save. Check your connection and try again.';
+      }
+    };
     return;
   }
   document.getElementById('golink').href = url;
