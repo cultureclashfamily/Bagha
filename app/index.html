@@ -874,7 +874,7 @@ V.plan = () => {
 
 // Android, before the Play Store app is out: ask for an email before lesson 1 (skippable).
 const isAndroid = () => /android/i.test(navigator.userAgent);
-const wlDone = set => { try { if (set) localStorage.setItem('bagha_wl', '1'); return localStorage.getItem('bagha_wl') === '1'; } catch (e) { return !!set; } };
+const wlDone = set => { try { if (set) localStorage.setItem('bagha_wl2', '1'); return localStorage.getItem('bagha_wl2') === '1'; } catch (e) { return !!set; } };
 let WL = { err: '', busy: false };
 const obContinue = () => { if (isKid()) { view = 'handover'; render(); window.scrollTo(0, 0); } else startTaster(); };
 V.wlemail = () => `${obTop(8)}
@@ -886,7 +886,6 @@ V.wlemail = () => `${obTop(8)}
     <input id="wlemail" type="email" autocomplete="email" inputmode="email" placeholder="you@email.com" style="padding:15px 16px;border-radius:14px;border:2px solid #DDE6E0;font:700 17px Nunito,system-ui,sans-serif">
     ${WL.err ? `<p class="warn" style="margin:0">${WL.err}</p>` : ''}
     <p class="mute" style="font-size:12px;margin:0">For grown-ups. We’ll email you when Bagha is on Android, plus the odd bit of Bagha news. Unsubscribe any time. <a href="../privacy/">Privacy</a></p></div>
-  <button class="btn ghost" data-act="wlskip" style="align-self:center">Skip for now</button>
   <div class="ctabar"><button class="btn yellow" data-act="wlsave" ${WL.busy ? 'disabled' : ''}>${WL.busy ? 'Saving…' : 'Save and start the lesson'}</button></div>`;
 async function wlSave() {
   const el = document.getElementById('wlemail'), email = el ? el.value.trim() : '';
@@ -896,7 +895,9 @@ async function wlSave() {
     const r = await fetch('https://bagha-ask.cultureclashfamily.workers.dev/waitlist', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email, platform: 'android', src: 'weblesson' }) });
     if (!r.ok) throw new Error('failed');
     WL.busy = false; wlDone(true); toast('You’re on the list!'); obContinue();
-  } catch (e) { WL.busy = false; WL.err = 'That didn’t save. Check your connection, or skip for now.'; render(); }
+  } catch (e) { WL.busy = false; WL.fails = (WL.fails || 0) + 1;
+    if (WL.fails >= 2) { obContinue(); return; } // our server is down: don't lock them out of the lesson
+    WL.err = 'That didn’t save. Check your connection and try again.'; render(); }
 }
 
 V.first = () => `${OB.said ? '' : obTop(8)}
@@ -1587,7 +1588,6 @@ document.addEventListener('click', e => {
     S = p; save(); view = 'plan'; render(); window.scrollTo(0, 0);
   }
   else if (a === 'obfirst') { if (isAndroid() && !wlDone()) { view = 'wlemail'; render(); window.scrollTo(0, 0); return; } if (isKid()) { view = 'handover'; render(); window.scrollTo(0, 0); } else startTaster(); }
-  else if (a === 'wlskip') { wlDone(true); obContinue(); }
   else if (a === 'wlsave') { wlSave(); }
   else if (a === 'kidhere') { view = 'kidhello'; render(); window.scrollTo(0, 0); }
   else if (a === 'kidaway') { OB.handed = false; startTaster(); }
