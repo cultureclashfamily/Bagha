@@ -51,12 +51,27 @@ p{margin:0;line-height:1.4}
   </div>
 </div>
 
+<!-- Android before the Play Store link is added: no dead end, send them to the free lesson. -->
+<div class="wrap" id="soon" hidden>
+  <img class="bv" src="../img/celebrate-anim.webp" alt="Bagha jumping for joy" width="140" height="140">
+  <h1>Bagha is coming to Android</h1>
+  <p>The Play Store app is days away. Start learning now with lesson 1, free in your browser.</p>
+  <a class="btn" id="soonbtn" href="../app/">Try lesson 1 free</a>
+  <p style="font-size:15px;font-weight:700">Follow Culture Clash Family and we’ll tell you the moment it’s live.</p>
+</div>
+
 <script>
 (() => {
   const S = window.BAGHA_STORES || {}, P = baghaPlatform(), url = S[P] || '../#get';
   const ua = navigator.userAgent;
   // TikTok, Instagram, Facebook, Snapchat and similar apps open links in their own browser, which blocks app stores.
   const inApp = /musical_ly|BytedanceWebview|TikTok|Instagram|FBAN|FBAV|FB_IAB|Snapchat|Line\//i.test(ua);
+  if (P === 'android' && !S.android) {
+    document.getElementById('go').hidden = true;
+    document.getElementById('soon').hidden = false;
+    if (S.preview) document.getElementById('soonbtn').href = '../' + S.preview;
+    return;
+  }
   document.getElementById('golink').href = url;
   if (!inApp || !S[P]) { location.replace(url); return; }
 
