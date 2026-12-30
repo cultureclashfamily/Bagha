@@ -283,6 +283,7 @@ footer a{color:#fff;font-weight:800}
       a.querySelector('b').insertAdjacentHTML('beforeend', '<span class="soonpill">Soon</span>');
       a.addEventListener('click', e => {
         e.preventDefault();
+        if (a.dataset.store === 'android') { location.href = 'get/?p=android&s=home'; return; } // Android: ask for their email
         const note = box.parentElement.querySelector('[data-note]');
         if (note) note.textContent = (a.dataset.store === 'ios' ? 'The iPhone app' : 'The Android app') + ' is coming very soon. Try lesson 1 in your browser while you wait.';
       });
