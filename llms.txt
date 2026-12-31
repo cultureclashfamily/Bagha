@@ -1,0 +1,36 @@
+# Bagha
+
+> Bagha is a mobile app that teaches Sylheti, the home language of most British Bangladeshi families, to children and adults in about 3 minutes a day. It is made by Culture Clash Family Ltd, a family business in Newport, Wales, UK.
+
+## Key facts
+
+- Language taught: Sylheti (the language of the Sylhet region of Bangladesh; related to, but different from, standard Bengali)
+- Who it is for: children and adults, with separate lesson paths; a family plan covers up to 6 learners
+- Method: short daily lessons with Bagha, a tiger cub; phrases are written in simple English letters (no Bengali script needed) and recorded by a Sylheti-speaking family
+- Price: first 7 lessons free; £39.99 a year with a 7-day free trial, or £7.99 a month
+- Platforms: iPhone and iPad on the App Store now (https://apps.apple.com/gb/app/id6850563488); Android coming soon
+- Made by: Culture Clash Family Ltd, Newport, UK, the family behind the Culture Clash Family social media accounts
+- Contact: cultureclashfamily@gmail.com
+
+## Main pages
+
+- [Home](https://meetbagha.com/)
+- [Get the app](https://meetbagha.com/get/)
+- [Try lesson 1 free in the browser](https://meetbagha.com/app/)
+- [Ask Bagha: how do you say it in Sylheti?](https://meetbagha.com/ask/)
+- [How to say it in Sylheti: phrases with recordings](https://meetbagha.com/learn/say/)
+- [Privacy policy](https://meetbagha.com/privacy/)
+
+## Sylheti guides
+
+- [How to say hello in Sylheti](https://meetbagha.com/learn/sylheti-greetings/)
+- [Sylheti words for family members](https://meetbagha.com/learn/sylheti-family-words/)
+- [Sylheti phrases for meeting the in-laws](https://meetbagha.com/learn/sylheti-phrases-in-laws/)
+- [Everyday Sylheti phrases for children](https://meetbagha.com/learn/everyday-sylheti-for-kids/)
+- [Numbers, colours and animals in Sylheti](https://meetbagha.com/learn/sylheti-numbers-colours-animals/)
+- [How to teach your child Sylheti at home](https://meetbagha.com/learn/teach-your-child-sylheti/)
+- [The Sylheti language explained](https://meetbagha.com/learn/what-is-sylheti/)
+- [Is Sylheti the same as Bengali?](https://meetbagha.com/learn/is-sylheti-bengali/)
+- [How to say I love you in Sylheti](https://meetbagha.com/learn/i-love-you-in-sylheti/)
+- [Sylheti food words and dinner table phrases](https://meetbagha.com/learn/sylheti-food-words/)
+- [Basic Sylheti phrases for beginners](https://meetbagha.com/learn/basic-sylheti-phrases/)
