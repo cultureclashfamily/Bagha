@@ -292,7 +292,7 @@ footer a{color:#fff;font-weight:800}
     const mine = box.querySelector(`[data-store="${plat}"]`);
     if (mine) { box.prepend(mine); mine.classList.add('first'); } // your phone's store first
     box.querySelectorAll('[data-store]').forEach(a => {
-      const url = S[a.dataset.store];
+      const url = a.dataset.store === 'ios' ? baghaIos('home') : S[a.dataset.store];
       if (url) { a.href = url; a.rel = 'noopener'; return; }
       a.querySelector('b').insertAdjacentHTML('beforeend', '<span class="soonpill">Soon</span>');
       a.addEventListener('click', e => {
@@ -304,7 +304,7 @@ footer a{color:#fff;font-weight:800}
     });
   });
   // Your phone's store straight from the sticky bar, once the apps are out.
-  const direct = S[plat];
+  const direct = plat === 'ios' ? baghaIos('home') : S[plat];
   if (direct) document.querySelectorAll('[data-bar], a[href="#get"]').forEach(a => { a.href = direct; a.rel = 'noopener'; });
   // Sticky download bar on phones, once the top download buttons have scrolled away and until the last section shows.
   const bar = document.getElementById('bar'), top = document.querySelector('.hero [data-stores]'), end = document.getElementById('get');
