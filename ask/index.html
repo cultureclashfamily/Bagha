@@ -74,7 +74,7 @@ footer{border-top:3px solid var(--leaf);padding:24px 0;font-size:15px;color:var(
 <form class="askbox" id="f"><label for="q" style="position:absolute;left:-9999px">Your question</label><input id="q" maxlength="200" placeholder="e.g. I’m hungry" autocomplete="off"><button id="go">Ask</button></form>
 <ul class="chips"><li><button type="button">How do I say thank you?</button></li><li><button type="button">What does kita khobor mean?</button></li><li><button type="button">How do I say I love you?</button></li><li><button type="button">How do I say goodnight?</button></li></ul>
 <div id="out" aria-live="polite"></div>
-<section class="cta"><img src="../img/face.webp" alt="Bagha the tiger cub"><div><h2>Ask Bagha as much as you like in the app</h2><p>Plus three-minute lessons with real Sylheti voices, for children and grown-ups. Your first week is free.</p><a class="btn" href="../get/?s=ask">Get the Bagha app</a></div></section>
+<section class="cta"><img src="../img/face.webp" alt="Bagha the tiger cub"><div><h2>Ask Bagha as much as you like in the app</h2><p>Plus three-minute lessons with real Sylheti voices, for children and grown-ups. Try it free for 7 days.</p><a class="btn" href="../get/?s=ask">Get the Bagha app</a></div></section>
 <h2>Good to know</h2>
 <p>Bagha answers from our family’s own list of phrases first. When it’s not sure, it says so, and that answer is a best guess you should check with a Sylheti speaker. You can ask 5 questions a day here. Sylheti is mostly spoken, so spellings in English letters vary between families.</p>
 <p><a href="../learn/say/">See every phrase with a recording</a></p>
@@ -86,7 +86,7 @@ const esc=s=>String(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&g
 const day=()=>new Date().toISOString().slice(0,10);
 const used=()=>{try{const o=JSON.parse(localStorage.getItem('askb')||'{}');return o.d===day()?o.n:0}catch(e){return 0}};
 const bump=()=>{try{localStorage.setItem('askb',JSON.stringify({d:day(),n:used()+1}))}catch(e){}};
-const appLink='<p class="next">Want to learn more like this? <a href="../get/?s=ask">Get the Bagha app</a>, your first week is free.</p>';
+const appLink='<p class="next">Want to learn more like this? <a href="../get/?s=ask">Get the Bagha app</a>. Try it free for 7 days.</p>';
 const full='<div class="ans"><p style="margin:0;font-weight:800">That’s your 5 questions for today!</p><p style="margin:6px 0 0">Come back tomorrow, or ask Bagha as much as you like in the app.</p>'+appLink+'</div>';
 let cur;
 async function ask(text){
