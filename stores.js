@@ -1,7 +1,7 @@
 // Where to download Bagha. Paste the real store links here once the app is live;
 // every download button on the site (and the /get/ link for your bio) updates automatically.
 window.BAGHA_STORES = {
-  android: '', // e.g. https://play.google.com/store/apps/details?id=com.cultureclashfamily.bagha
+  android: 'https://play.google.com/store/apps/details?id=com.cultureclashfamily.bagha',
   ios: 'https://apps.apple.com/gb/app/id6850563488',
   preview: 'app/',
   applePT: '', // Apple provider token (App Store Connect > Analytics > Campaigns); lets Apple count downloads per page // the free lesson in the browser, used while the apps aren't out yet

@@ -874,6 +874,7 @@ V.plan = () => {
 
 // Android, before the Play Store app is out: ask for an email before lesson 1 (skippable).
 const isAndroid = () => /android/i.test(navigator.userAgent);
+const ANDROID_LIVE = true; // Bagha is on Google Play (1 Jan 2027): no more waitlist step
 const wlDone = set => { try { if (set) localStorage.setItem('bagha_wl2', '1'); return localStorage.getItem('bagha_wl2') === '1'; } catch (e) { return !!set; } };
 let WL = { err: '', busy: false };
 const obContinue = () => { if (isKid()) { view = 'handover'; render(); window.scrollTo(0, 0); } else startTaster(); };
@@ -1587,7 +1588,7 @@ document.addEventListener('click', e => {
     if (p) Object.assign(p, info); else { p = Object.assign(fresh(), info, {startDay: today()}); ALL.profiles.push(p); OB.pid = p.id; }
     S = p; save(); view = 'plan'; render(); window.scrollTo(0, 0);
   }
-  else if (a === 'obfirst') { if (isAndroid() && !wlDone()) { view = 'wlemail'; render(); window.scrollTo(0, 0); return; } if (isKid()) { view = 'handover'; render(); window.scrollTo(0, 0); } else startTaster(); }
+  else if (a === 'obfirst') { if (!ANDROID_LIVE && isAndroid() && !wlDone()) { view = 'wlemail'; render(); window.scrollTo(0, 0); return; } if (isKid()) { view = 'handover'; render(); window.scrollTo(0, 0); } else startTaster(); }
   else if (a === 'wlsave') { wlSave(); }
   else if (a === 'kidhere') { view = 'kidhello'; render(); window.scrollTo(0, 0); }
   else if (a === 'kidaway') { OB.handed = false; startTaster(); }
